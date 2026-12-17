@@ -1,28 +1,41 @@
 # HATM Operator Bridge — specification
 
-This repository will hold the **final versions** of the HATM Operator Bridge specification,
-the protocol between high-altitude operators, from the moment the HAPS Alliance approves
-each one as final. With each version come its conformance vectors. The Operator Bridge's first stage is discovery
-(HATM PSI): finding which operators' craft could be near each other without anyone
-revealing where their craft are.
+The Operator Bridge is the protocol between high-altitude operators. Its first stage is
+**discovery (HATM PSI)**: at an agreed interval, two or more operators find which of their
+craft could occupy the same region of airspace within the coming hour, without any of them
+revealing where their craft are outside that intersection.
 
-**It is empty until a first version is approved as final.** Until then:
+**This is version `1.0.0`, final** (tag `v1.0.0`), published by the HAPS Alliance.
 
-- The specification is drafted, and its history kept, in the Working Group's workspace,
-  [`operator-bridge-spec-workspace`](https://github.com/haps-alliance/operator-bridge-spec-workspace).
-  The version operators run today, release candidate 2 of v1.0 (`v1.0-rc.2`), is there.
-- How the operators run it — the participant index, the joining procedure, the testing
-  instance — is in
-  [`operator-bridge-implementation`](https://github.com/haps-alliance/operator-bridge-implementation).
+## How to read it
 
-## What will be here
+1. [`spec/informative/EXPLAINER_HOW_IT_WORKS.pdf`](spec/informative/EXPLAINER_HOW_IT_WORKS.pdf)
+   explains the exchange without the detail an implementer needs.
+2. [`spec/README.md`](spec/README.md) lists every document and the one number to check
+   first.
+3. The core specification,
+   [`spec/discovery/HATM_PSI_SPEC_v1.0.md`](spec/discovery/HATM_PSI_SPEC_v1.0.md)
+   ([PDF](spec/discovery/HATM_PSI_SPEC_v1.0.pdf)): its §1 walks the protocol once in the
+   order you would build it.
 
-- Each final version, tagged: the specification and its extensions, the OpenAPI documents,
-  the jurisdiction artifact and the conformance vectors.
-- Their maintenance: corrections that change no requirement.
+## What is here
 
-The reference implementation and mock are software, released under Apache 2.0 in
-[`operator-bridge-reference`](https://github.com/haps-alliance/operator-bridge-reference).
+| Path | What it holds |
+|---|---|
+| `spec/discovery/` | The core specification and the optional authorization extension, their OpenAPI documents and the jurisdiction artifact |
+| `spec/participants/` | An example of the participant index |
+| `spec/informative/` | The design rationale and the explainer, informative |
+| `testkit/vectors/` | The conformance vectors of the core (Appendix A) and of the extension |
+
+The reference implementation, its suites and the mock are software, under Apache 2.0, in
+[`operator-bridge-reference`](https://github.com/haps-alliance/operator-bridge-reference),
+tagged with the version of this specification it implements.
+
+## Comments and defects
+
+Open an issue here, naming the version and the section, with the vector or the exchange
+transcript that shows a defect. Proposed changes are made under Section 5 of the licence
+notice.
 
 ## Licence
 
@@ -31,5 +44,6 @@ of the HAPS Alliance: CC BY-ND 4.0, with additional permissions for translations
 Components and proposed changes. The OpenAPI documents, the jurisdiction artifact, the
 participant-index example and the conformance vectors are Code Components, which
 implementations may copy into their own software under their own licence (Section 2(b)).
-Each version fills in its own number. If software and this specification disagree, the
-specification prevails.
+If software and this specification disagree, the specification prevails.
+The HAPS Alliance logo (`spec/assets/haps-alliance-logo.png`) is the Alliance's mark: the
+notice grants no right to use it.

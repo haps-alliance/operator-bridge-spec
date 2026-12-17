@@ -1,0 +1,1182 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HATM Operator Bridge — Blind Discovery with PSI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root{
+  --air:        #EDF1F6;
+  --surface:    #FFFFFF;
+  --ink:        #0E1620;
+  --ink-soft:   #56606E;
+  --rule:       #D4DBE4;
+  --rule-soft:  #E4E9EF;
+  --a:          #1E3A6E;
+  --b:          #1B6A61;
+  --signal:     #A9501B;
+  --signal-bg:  #F6EAE0;
+  --shadow:     0 1px 2px rgba(16,24,34,.05), 0 10px 30px -20px rgba(16,24,34,.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --air:       #0B1017;
+    --surface:   #121A24;
+    --ink:       #E4EAF2;
+    --ink-soft:  #9BA8B8;
+    --rule:      #22303F;
+    --rule-soft: #1B2733;
+    --a:         #8DB0EC;
+    --b:         #56C2B4;
+    --signal:    #E5A45E;
+    --signal-bg: #2A1F14;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+  }
+  :root:not([data-theme="light"]) .masthead .logo{background:#FFFFFF;border-radius:8px;padding:.5rem .65rem}
+}
+:root[data-theme="dark"] .masthead .logo{background:#FFFFFF;border-radius:8px;padding:.5rem .65rem}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --air:       #0B1017;
+  --surface:   #121A24;
+  --ink:       #E4EAF2;
+  --ink-soft:  #9BA8B8;
+  --rule:      #22303F;
+  --rule-soft: #1B2733;
+  --a:         #8DB0EC;
+  --b:         #56C2B4;
+  --signal:    #E5A45E;
+  --signal-bg: #2A1F14;
+  --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--air); color:var(--ink);
+  font-family:"Source Serif 4",Georgia,"Times New Roman",serif;
+  font-size:1.0625rem; line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:44rem; margin:0 auto; padding:0 1.5rem 5rem}
+
+/* ---- masthead ---------------------------------------------------------- */
+.masthead{
+  border-bottom:1px solid var(--rule);
+  margin-bottom:3rem; padding:4rem 0 2.25rem;
+  display:flex; flex-direction:column; gap:1.25rem;
+}
+.masthead .logo{display:block;width:13.5rem;height:auto;margin:0 0 .25rem}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-soft); margin:0;
+}
+h1{
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif;
+  font-weight:700; font-size:clamp(2.4rem,7vw,3.6rem); line-height:1.03;
+  letter-spacing:-.025em; margin:0; text-wrap:balance;
+}
+h1 .sub{
+  display:block; margin-top:.55rem;
+  font-weight:500; font-size:.5em; line-height:1.15; letter-spacing:-.01em;
+  color:var(--ink-soft);
+}
+.standfirst{
+  margin:0; font-size:1.2rem; line-height:1.55; color:var(--ink-soft);
+  max-width:34rem; text-wrap:pretty;
+}
+
+/* ---- type -------------------------------------------------------------- */
+h2{
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif;
+  font-weight:600; font-size:1.5rem; line-height:1.2; letter-spacing:-.015em;
+  margin:3.25rem 0 .85rem; text-wrap:balance;
+}
+h2:first-of-type{margin-top:0}
+p{margin:0 0 1.15rem}
+strong{font-weight:600}
+a{color:var(--a)}
+.lede{font-size:1.1rem}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.9em}
+
+/* ---- figures ----------------------------------------------------------- */
+figure{
+  margin:2.25rem 0; padding:1.5rem 1.25rem 1.1rem;
+  background:var(--surface); border:1px solid var(--rule-soft);
+  border-radius:2px; box-shadow:var(--shadow);
+  overflow-x:auto;
+}
+figure svg{display:block; width:100%; height:auto; min-width:30rem; color:var(--ink)}
+figcaption{
+  margin-top:1.1rem; padding-top:.9rem; border-top:1px solid var(--rule-soft);
+  font-size:.9rem; line-height:1.55; color:var(--ink-soft); text-wrap:pretty;
+}
+figcaption b{color:var(--ink); font-weight:600}
+
+/* svg shared classes */
+.f-label{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:11px; letter-spacing:.04em; fill:currentColor}
+.f-title{font-family:Archivo,sans-serif; font-size:13px; font-weight:600; fill:currentColor}
+.f-note{font-family:"Source Serif 4",serif; font-size:12px; font-style:italic; fill:currentColor}
+.stroke{fill:none; stroke:currentColor; stroke-width:1.5}
+.panel{fill:none; stroke:currentColor; stroke-width:1; opacity:.28}
+.a-fill{fill:var(--a)} .b-fill{fill:var(--b)} .sig-fill{fill:var(--signal)}
+.a-stroke{stroke:var(--a)} .b-stroke{stroke:var(--b)} .sig-stroke{stroke:var(--signal)}
+.dim{opacity:.55}
+
+/* ---- callout ----------------------------------------------------------- */
+.callout{
+  margin:2.25rem 0; padding:1.15rem 1.35rem;
+  background:var(--signal-bg); border-left:2px solid var(--signal);
+  font-size:1rem;
+}
+.callout p{margin:0}
+.callout p + p{margin-top:.7rem}
+
+/* ---- the guarantees list ----------------------------------------------- */
+.rules{list-style:none; margin:1.5rem 0; padding:0; display:grid; gap:1px; background:var(--rule-soft); border:1px solid var(--rule-soft)}
+.rules li{background:var(--surface); padding:1.05rem 1.25rem}
+.rules h3{
+  font-family:Archivo,sans-serif; font-size:.97rem; font-weight:600;
+  margin:0 0 .3rem; letter-spacing:-.005em;
+}
+.rules p{margin:0; font-size:.95rem; color:var(--ink-soft)}
+.rules p + p{margin-top:.6rem}
+
+/* ---- carve-out ---------------------------------------------------------- */
+.carve{
+  margin:2.25rem 0; padding:1.35rem 1.4rem 1.2rem;
+  background:var(--surface); border:1px solid var(--rule-soft);
+  border-radius:2px; box-shadow:var(--shadow);
+}
+.carve .kicker{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.7rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 .3rem;
+}
+.carve h3{
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif; font-size:1.12rem; font-weight:600;
+  letter-spacing:-.01em; margin:0 0 .65rem; text-wrap:balance;
+}
+.carve p{font-size:.97rem}
+.carve ol{margin:.2rem 0 1.1rem; padding-left:1.4rem; display:grid; gap:.6rem; font-size:.97rem}
+.carve ol li::marker{font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:500; color:var(--a)}
+.carve p:last-child{margin-bottom:0}
+
+/* ---- token anatomy ----------------------------------------------------- */
+.tok{
+  display:block; margin:.2rem 0 1.2rem; white-space:nowrap;
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:500;
+  font-size:clamp(1rem,3.4vw,1.45rem); letter-spacing:.02em; color:var(--ink-soft);
+}
+.t-ns{color:var(--ink)} .t-cell{color:var(--a)} .t-band{color:var(--b)} .t-bucket{color:var(--signal)}
+.tok-key{display:grid; grid-template-columns:auto 1fr; gap:.5rem 1rem; margin:0; font-size:.92rem; line-height:1.5}
+.tok-key dt{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.85rem; font-weight:500; padding-top:.1rem; white-space:nowrap}
+.tok-key dd{margin:0; color:var(--ink-soft)}
+@media (max-width:34rem){
+  .tok-key{grid-template-columns:1fr; gap:.1rem 0}
+  .tok-key dd{margin-bottom:.55rem}
+}
+.rules .tag{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.68rem; font-weight:500;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--signal);
+  margin-left:.3rem; white-space:nowrap;
+}
+
+/* ---- status ------------------------------------------------------------ */
+.status{
+  margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid var(--rule);
+  font-size:.95rem; color:var(--ink-soft);
+}
+.status dl{display:grid; grid-template-columns:auto 1fr; gap:.45rem 1.25rem; margin:0}
+.status dt{
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:.75rem;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
+  padding-top:.22rem; white-space:nowrap;
+}
+.status dd{margin:0; color:var(--ink)}
+
+@media (max-width:34rem){
+  .wrap{padding:0 1.15rem 4rem}
+  .masthead{padding-top:2.75rem}
+  figure{padding:1.1rem .75rem .9rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+
+/* ---- print ---------------------------------------------------------------- */
+.notice{border-top:1px solid var(--rule);margin-top:32px;padding-top:8px;font-size:14px;line-height:1.5}
+.notice ul{padding-left:20px} .notice li{margin:4px 0}
+.notice .draft{background:var(--signal-bg);border-left:3px solid var(--signal);padding:8px 12px;font-weight:500}
+.eyebrow .draftmark{color:var(--signal);font-weight:700}
+@media print{.notice{break-before:page;border-top:0;font-size:9pt}}
+@page{size:A4; margin:16mm 15mm 17mm}
+@media print{
+  :root:not(#print){
+    color-scheme:light;
+    --air:#FFFFFF; --surface:#FFFFFF; --ink:#0E1620; --ink-soft:#56606E;
+    --rule:#D4DBE4; --rule-soft:#E4E9EF; --a:#1E3A6E; --b:#1B6A61;
+    --signal:#A9501B; --signal-bg:#F6EAE0; --shadow:none;
+  }
+  html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{font-size:10.5pt; line-height:1.55}
+  .wrap{max-width:none; padding:0}
+  .masthead{padding-top:0; margin-bottom:1.75rem}
+  h2{margin-top:1.9rem; break-after:avoid}
+  h3{break-after:avoid}
+  p{orphans:3; widows:3}
+  figure, .callout, .carve, .rules li, .status, .tok-key{break-inside:avoid}
+  figure{margin:1.4rem 0; overflow:visible}
+  figure svg{min-width:0}
+  .chint, .cbtn{display:none!important}
+  h1{font-size:2.3rem}
+  .standfirst{font-size:1.02rem}
+  .masthead{gap:.8rem; padding-bottom:1.2rem; margin-bottom:1.2rem}
+  .rules{background:none; border:0; gap:0}
+  .rules li{border:1px solid var(--rule-soft)}
+  .rules li + li{margin-top:-1px}
+}
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <img class="logo" src="data:image/png;base64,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" alt="HAPS Alliance">
+  <p class="eyebrow">HATM Cooperative Bridge · operator to operator</p>
+  <h1>HATM Operator&nbsp;Bridge<span class="sub">Blind Discovery with PSI</span></h1>
+  <p class="standfirst">Before two operators can keep their aircraft apart, they have to know they need to talk at all. This is how they find that out — with no custodian in the middle, and without either one revealing where its fleet is.</p>
+</header>
+
+
+<h2>Where this fits</h2>
+
+<p class="lede">The HATM Cooperative Bridge — HATM for High-Altitude Traffic Management — is a family of protocols for the exchanges between the actors in high-altitude airspace. It has two parts. The <strong>State Bridge</strong> runs between operators and the states whose airspace they use. The <strong>Operator Bridge</strong> runs between operators, and it is the subject of this document.</p>
+
+<figure>
+<svg viewBox="0 0 760 396" role="img" aria-label="The two cooperative bridges. At the top, state entities, which reach operators through their data clients. The State Bridge runs between them and every operator, carrying positions, cooperative areas and identity. Along the bottom, operators A, B and so on to N, linked to one another by the Operator Bridge, which carries discovery, conflict identification and conflict resolution. This document covers discovery.">
+  <!-- the State Bridge: context for this page, so drawn quietly -->
+  <rect class="stroke dim" x="20" y="88" width="720" height="124" rx="2" style="stroke-dasharray:5 4"/>
+  <text class="f-title dim" x="36" y="112" fill="currentColor">State Bridge</text>
+  <text class="f-note dim" x="36" y="130" fill="currentColor">operators to states: positions,</text>
+  <text class="f-note dim" x="36" y="146" fill="currentColor">cooperative areas, identity</text>
+
+  <rect class="stroke dim" x="250" y="20" width="260" height="52" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title" x="380" y="42" text-anchor="middle" fill="currentColor">State entities</text>
+  <text class="f-note dim" x="380" y="60" text-anchor="middle" fill="currentColor">through their data clients</text>
+
+  <line class="stroke dim" x1="380" y1="72" x2="130" y2="232"/>
+  <line class="stroke dim" x1="380" y1="72" x2="380" y2="232"/>
+  <line class="stroke dim" x1="380" y1="72" x2="630" y2="232"/>
+
+  <!-- the Operator Bridge: the subject of this page -->
+  <line class="stroke sig-stroke" x1="220" y1="255" x2="290" y2="255" style="stroke-width:2.2"/>
+  <line class="stroke sig-stroke" x1="470" y1="255" x2="490" y2="255" style="stroke-width:2.2"/>
+  <line class="stroke sig-stroke" x1="520" y1="255" x2="540" y2="255" style="stroke-width:2.2"/>
+  <path class="stroke sig-stroke" d="M130,278 C130,322 630,322 630,278" style="stroke-width:2.2"/>
+
+  <rect class="stroke a-stroke" x="40" y="232" width="180" height="46" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title a-fill" x="130" y="260" text-anchor="middle">Operator A</text>
+  <rect class="stroke b-stroke" x="290" y="232" width="180" height="46" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title b-fill" x="380" y="260" text-anchor="middle">Operator B</text>
+  <text class="f-title dim" x="505" y="260" text-anchor="middle" fill="currentColor">…</text>
+  <rect class="stroke" x="540" y="232" width="180" height="46" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title" x="630" y="260" text-anchor="middle" fill="currentColor">Operator N</text>
+
+  <text class="f-title sig-fill" x="380" y="342" text-anchor="middle">Operator Bridge</text>
+  <text class="f-note" x="380" y="362" text-anchor="middle" fill="currentColor">operators to operators: discovery, conflict identification, conflict resolution</text>
+  <text class="f-label sig-fill" x="380" y="384" text-anchor="middle">this document: discovery</text>
+</svg>
+<figcaption><b>Two bridges, one family.</b> The State Bridge lets a state see what is flying in its airspace and who is flying it; the Operator Bridge lets operators find one another and coordinate, and discovery is its first stage. The two serve different parties and carry different data, but are meant to share one list of participants.</figcaption>
+</figure>
+
+<p>Keeping aircraft apart between operators can be described in three stages, and the Operator Bridge is meant to carry all three. This document covers the first, discovery, and only the first.</p>
+
+<figure>
+<svg viewBox="0 0 760 226" role="img" aria-label="Three stages of deconfliction between operators: discovery, which identifies who needs to coordinate; conflict identification, in which those parties share detailed four-dimensional volumes and intent; and resolution, in which they agree who moves. The Operator Bridge is meant to carry all three; this document covers only the first, discovery.">
+  <defs>
+    <marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <rect class="stroke sig-stroke" x="20" y="56" width="210" height="92" rx="2" style="fill:var(--signal);fill-opacity:.08"/>
+  <text class="f-label sig-fill" x="36" y="80">STAGE 1</text>
+  <text class="f-title sig-fill" x="36" y="101">Discovery</text>
+  <text class="f-note" x="36" y="122" fill="currentColor">Who do we need to</text>
+  <text class="f-note" x="36" y="138" fill="currentColor">coordinate with at all?</text>
+
+  <line class="stroke dim" x1="238" y1="102" x2="267" y2="102" marker-end="url(#ah0)"/>
+
+  <rect class="stroke dim" x="275" y="56" width="210" height="92" rx="2"/>
+  <text class="f-label dim" x="291" y="80">STAGE 2</text>
+  <text class="f-title" x="291" y="101" fill="currentColor">Conflict identification</text>
+  <text class="f-note dim" x="291" y="122" fill="currentColor">Those parties share 4D</text>
+  <text class="f-note dim" x="291" y="138" fill="currentColor">volumes and intent</text>
+
+  <line class="stroke dim" x1="493" y1="102" x2="522" y2="102" marker-end="url(#ah0)"/>
+
+  <rect class="stroke dim" x="530" y="56" width="210" height="92" rx="2"/>
+  <text class="f-label dim" x="546" y="80">STAGE 3</text>
+  <text class="f-title" x="546" y="101" fill="currentColor">Resolution</text>
+  <text class="f-note dim" x="546" y="122" fill="currentColor">Agree who changes</text>
+  <text class="f-note dim" x="546" y="138" fill="currentColor">course, and how</text>
+
+  <line class="stroke sig-stroke" x1="125" y1="156" x2="125" y2="176"/>
+  <text class="f-label sig-fill" x="125" y="194" text-anchor="middle">this document</text>
+  <text class="f-note dim" x="125" y="214" text-anchor="middle" fill="currentColor">blind discovery, with PSI</text>
+
+  <text class="f-note dim" x="508" y="194" text-anchor="middle" fill="currentColor">the Operator Bridge's later stages, between</text>
+  <text class="f-note dim" x="508" y="210" text-anchor="middle" fill="currentColor">the parties discovery surfaced — not covered here</text>
+</svg>
+<figcaption><b>Discovery answers “who”, not “whether”.</b> The output is a short list of operators worth talking to — not a conflict, not an alert to manoeuvre. At stage two, the parties discovery has narrowed down to exchange detailed trajectories and operational intent directly, for the operations concerned only.</figcaption>
+</figure>
+
+
+<h2>Why discovery has to be blind</h2>
+
+<p>Stages two and three are well understood: once two operators know they have a reason to talk, they can share the four-dimensional volumes of the operations concerned, not all of their operations, and work out whether anything actually overlaps.</p>
+
+<p>The hard stage is the one before it: finding out <em>whether</em> you have a reason to talk to someone at all. There are two obvious ways to do it, and they sit at opposite extremes.</p>
+
+<ul class="rules">
+  <li>
+    <h3>Extreme one: share everything with everyone globally</h3>
+    <p>Each operator sends its operational intents, the volumes it plans to occupy, or a low-resolution version of them such as a rough area that contains them, to every other operator in the world, and each checks for itself. There is no custodian, but everyone now sees everyone else's operations, including those on the other side of the world that could never meet theirs. A continuous feed of where a fleet goes is also a continuous record of how it performs: where it can hold station, how long it stays up, where it struggles.</p>
+  </li>
+  <li>
+    <h3>Extreme two: share everything with a clearinghouse</h3>
+    <p>Each operator sends its intents to one central service, which tells each operator whom it overlaps with. No operator sees another's operations, but the clearinghouse now holds the global picture, even if at low resolution. Low-altitude traffic management (UTM) works this way: its Discovery and Synchronization Service holds an outline of every operation in its region, and whom to ask for the details. At a global scale someone has to run that service, and there is no custodian every state would accept.</p>
+    <p>The custodian need not be global: there could be one per state. That settles whose picture each one is, but the problem becomes time. Nearly two hundred states would each have to build and run one, and operators already fly globally, so discovery would work only where a state had finished. There would also be more custodians than there are operators to use them.</p>
+  </li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 760 276" role="img" aria-label="Two extremes and a way between them. Extreme one: every operator shares its operations with every other, so everyone sees everything, if only at low resolution, including operations far away. Extreme two: every operator shares with one clearinghouse, so one custodian sees everything, if only at low resolution, and someone must be accepted to run it. Or one clearinghouse per state: nearly two hundred to build, more custodians than operators, and an operator that flies globally depends on every one of them. Blind discovery: operators share with one another directly, but never in clear, and there is no custodian.">
+  <defs>
+    <marker id="ah9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text class="f-label dim" x="95" y="24" text-anchor="middle">EXTREME 1 · EVERYONE</text>
+  <text class="f-label dim" x="285" y="24" text-anchor="middle">EXTREME 2 · CLEARINGHOUSE</text>
+  <text class="f-label dim" x="475" y="24" text-anchor="middle">OR ONE PER STATE</text>
+  <text class="f-label sig-fill" x="665" y="24" text-anchor="middle">BLIND DISCOVERY</text>
+
+  <line class="panel" x1="190" y1="40" x2="190" y2="262"/>
+  <line class="panel" x1="380" y1="40" x2="380" y2="262"/>
+  <line class="panel" x1="570" y1="40" x2="570" y2="262"/>
+
+  <!-- extreme 1: every operator to every other, in clear -->
+  <line class="stroke dim" x1="95" y1="50" x2="148.3" y2="88.7"/>
+  <line class="stroke dim" x1="95" y1="50" x2="127.9" y2="151.3"/>
+  <line class="stroke dim" x1="95" y1="50" x2="62.1" y2="151.3"/>
+  <line class="stroke dim" x1="95" y1="50" x2="41.7" y2="88.7"/>
+  <line class="stroke dim" x1="148.3" y1="88.7" x2="127.9" y2="151.3"/>
+  <line class="stroke dim" x1="148.3" y1="88.7" x2="62.1" y2="151.3"/>
+  <line class="stroke dim" x1="148.3" y1="88.7" x2="41.7" y2="88.7"/>
+  <line class="stroke dim" x1="127.9" y1="151.3" x2="62.1" y2="151.3"/>
+  <line class="stroke dim" x1="127.9" y1="151.3" x2="41.7" y2="88.7"/>
+  <line class="stroke dim" x1="62.1" y1="151.3" x2="41.7" y2="88.7"/>
+  <circle class="stroke" cx="95" cy="50" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="148.3" cy="88.7" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="127.9" cy="151.3" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="62.1" cy="151.3" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="41.7" cy="88.7" r="7" style="fill:var(--surface)"/>
+  <text class="f-note dim" x="95" y="208" text-anchor="middle" fill="currentColor">everyone sees everything,</text>
+  <text class="f-note dim" x="95" y="224" text-anchor="middle" fill="currentColor">if only at low resolution</text>
+  <text class="f-label" x="95" y="252" text-anchor="middle" fill="currentColor">even far away</text>
+
+  <!-- extreme 2: everything flows to one holder -->
+  <line class="stroke dim" x1="285" y1="54" x2="285" y2="95" marker-end="url(#ah9)"/>
+  <line class="stroke dim" x1="340.2" y1="94.1" x2="326" y2="98.7" marker-end="url(#ah9)"/>
+  <line class="stroke dim" x1="229.8" y1="94.1" x2="244" y2="98.7" marker-end="url(#ah9)"/>
+  <line class="stroke dim" x1="319.1" y1="158.9" x2="297.3" y2="129" marker-end="url(#ah9)"/>
+  <line class="stroke dim" x1="250.9" y1="158.9" x2="272.7" y2="129" marker-end="url(#ah9)"/>
+  <rect class="stroke sig-stroke" x="247" y="98" width="76" height="28" rx="2" style="fill:var(--signal-bg)"/>
+  <text class="f-label sig-fill" x="285" y="116" text-anchor="middle">custodian</text>
+  <circle class="stroke" cx="285" cy="46" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="347.8" cy="91.6" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="323.8" cy="165.4" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="246.2" cy="165.4" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="222.2" cy="91.6" r="7" style="fill:var(--surface)"/>
+  <text class="f-note dim" x="285" y="208" text-anchor="middle" fill="currentColor">one party sees everything,</text>
+  <text class="f-note dim" x="285" y="224" text-anchor="middle" fill="currentColor">if only at low resolution</text>
+  <text class="f-label" x="285" y="252" text-anchor="middle" fill="currentColor">run by whom?</text>
+
+  <!-- or one per state: more custodians than operators, each operator reporting to all of them -->
+  <line class="stroke dim" x1="450" y1="101" x2="425" y2="61"/>
+  <line class="stroke dim" x1="450" y1="101" x2="425" y2="141"/>
+  <line class="stroke dim" x1="450" y1="101" x2="475" y2="61"/>
+  <line class="stroke dim" x1="450" y1="101" x2="475" y2="141"/>
+  <line class="stroke dim" x1="450" y1="101" x2="525" y2="61"/>
+  <line class="stroke dim" x1="450" y1="101" x2="525" y2="141"/>
+  <line class="stroke dim" x1="500" y1="101" x2="425" y2="61"/>
+  <line class="stroke dim" x1="500" y1="101" x2="425" y2="141"/>
+  <line class="stroke dim" x1="500" y1="101" x2="475" y2="61"/>
+  <line class="stroke dim" x1="500" y1="101" x2="475" y2="141"/>
+  <line class="stroke dim" x1="500" y1="101" x2="525" y2="61"/>
+  <line class="stroke dim" x1="500" y1="101" x2="525" y2="141"/>
+  <rect class="stroke sig-stroke" x="416" y="52" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <rect class="stroke sig-stroke" x="416" y="132" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <rect class="stroke sig-stroke" x="466" y="52" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <rect class="stroke sig-stroke" x="466" y="132" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <rect class="stroke sig-stroke" x="516" y="52" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <rect class="stroke sig-stroke" x="516" y="132" width="18" height="18" rx="2" style="fill:var(--signal-bg)"/>
+  <circle class="stroke" cx="450" cy="101" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="500" cy="101" r="7" style="fill:var(--surface)"/>
+  <text class="f-title dim" x="549" y="105" text-anchor="middle" fill="currentColor">…</text>
+  <text class="f-note dim" x="475" y="208" text-anchor="middle" fill="currentColor">nearly two hundred to build,</text>
+  <text class="f-note dim" x="475" y="224" text-anchor="middle" fill="currentColor">more than there are operators</text>
+  <text class="f-label" x="475" y="252" text-anchor="middle" fill="currentColor">ready when?</text>
+
+  <!-- blind discovery: the shape of extreme 1, nothing in clear -->
+  <line class="stroke dim" x1="665" y1="50" x2="697.9" y2="151.3" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="665" y1="50" x2="632.1" y2="151.3" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="665" y1="50" x2="611.7" y2="88.7" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="718.3" y1="88.7" x2="697.9" y2="151.3" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="718.3" y1="88.7" x2="632.1" y2="151.3" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="718.3" y1="88.7" x2="611.7" y2="88.7" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="697.9" y1="151.3" x2="632.1" y2="151.3" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="697.9" y1="151.3" x2="611.7" y2="88.7" stroke-dasharray="3 4"/>
+  <line class="stroke dim" x1="632.1" y1="151.3" x2="611.7" y2="88.7" stroke-dasharray="3 4"/>
+  <line class="stroke sig-stroke" x1="665" y1="50" x2="718.3" y2="88.7" style="stroke-width:2.2"/>
+  <circle class="stroke sig-stroke" cx="665" cy="50" r="7" style="fill:var(--signal)"/>
+  <circle class="stroke sig-stroke" cx="718.3" cy="88.7" r="7" style="fill:var(--signal)"/>
+  <circle class="stroke" cx="697.9" cy="151.3" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="632.1" cy="151.3" r="7" style="fill:var(--surface)"/>
+  <circle class="stroke" cx="611.7" cy="88.7" r="7" style="fill:var(--surface)"/>
+  <text class="f-note" x="665" y="208" text-anchor="middle" fill="currentColor">operator to operator,</text>
+  <text class="f-note" x="665" y="224" text-anchor="middle" fill="currentColor">but never in clear</text>
+  <text class="f-label sig-fill" x="665" y="252" text-anchor="middle">no custodian</text>
+</svg>
+<figcaption><b>Two extremes, and a way between them.</b> Sharing with everyone shows every operator everyone else's operations. A clearinghouse shows them all to one party, and one per state means nearly two hundred to build, more custodians than operators, before a fleet that flies globally is covered. Blind discovery keeps the shape of the first extreme, operators straight to one another with no custodian, and shares nothing in clear: only where two operators overlap does anything come out, to those two and nobody else.</figcaption>
+</figure>
+
+<div class="callout">
+<p><strong>The principle: know what safety needs, and nothing more.</strong> Every operator should learn what it needs to keep its aircraft clear of everyone else's: which operators it has to talk to, now. No one should learn what they do not need, not even a low-resolution view of operations far away. The first extreme breaks that for every operator; the second breaks it for whoever holds the picture.</p>
+</div>
+
+<p><strong>Blind discovery takes neither extreme.</strong> It has the shape of the first: operators share with one another directly, and there is no custodian, so nobody has to settle who runs one. But nothing is shared in clear. Each pair compares its declarations blind, and all either side learns is where the two overlap. The declarations are also coarser than the operational intents behind them: boxes about 120 km across, 1,000 m thick and an hour long, so even an overlap reveals a region, never an intent. An operator on the other side of the world learns that the two of you have nothing to discuss, and how many boxes you declared, and nothing about where they are. Just a list of who to call, refreshed every five minutes.</p>
+
+<p>The payoff is narrowing, not secrecy for its own sake. Stage two involves sharing real trajectories and real intent, and discovery is what keeps that sharing proportionate: you open your plans to the one or two operators who might genuinely matter this hour, instead of to everyone on the chance that one of them does.</p>
+
+<h2>What actually gets compared</h2>
+
+<p>Start with what an operator actually puts on the table. Not a position: each craft's operational intent, the four-dimensional volume it expects to occupy, is mapped onto a small set of deliberately coarse, discrete boxes — a chunk of map about 120 km across, a slab of altitude 1,000 m thick, and the hour ahead. Every craft at or above 12,000 m is in scope, and every one of them must be declared, whatever it is doing.</p>
+
+<p>So what gets turned into boxes is not where the craft is now, but where it expects to be. Most operators already work with operational intents: runs of volumes covering the flight ahead, each one a patch of ground with a floor, a ceiling, and a start and end time, drawn wide enough to contain the craft to a stated confidence — typically about 95%. They drift downwind and widen as the forecast loses certainty.</p>
+
+<p>The rule is that the declared cells must <strong>completely encompass</strong> the intents over the horizon that matters for deconfliction: the coming hour. Every cell an intent touches in that hour is declared, so no part of an intent falls outside the declaration — which is what makes a missed overlap impossible rather than merely unlikely. The cells may be much larger than the intents, and that is fine: two operators declaring the same cell is not a conflict, only an invitation to share their intents at stage two. Time is cut the same way, into clock hours: the coming sixty minutes usually straddle two of them, and both are declared. Cutting time into finer slices later would be a change to an agreed number, not to the protocol.</p>
+
+<p>An operator that produces no intents at all is not excluded. It can take its current position, grow it by how far the craft could possibly drift in an hour, and declare the cells that circle touches. The declaration comes out larger, the guarantee is identical, and nothing on the wire says which method was used — how you build the covering is your own business.</p>
+
+<p>Two operators declaring the same box have established one thing only: their craft could plausibly be in the same region within the hour. Coarse is the right resolution for that question — precision is stage two's job.</p>
+
+<figure>
+<svg viewBox="0 0 760 336" role="img" aria-label="How a forecast becomes a declaration, in three steps. First, the operator&#39;s operational intents: three volumes covering the next hour, each a patch of ground with a floor, a ceiling and a start and end time, drifting downwind and widening as confidence drops. Second, the map cells: every 120 km hexagon any intent touches is declared, so the declared cells completely contain the intents and no part of one sticks out. Third, the altitude slabs: every 1,000 m slab between the floor and the ceiling is declared the same way. An operator with no forecast grows its current position into a drift circle instead and declares the cells that touches.">
+  <text class="f-label dim" x="112" y="28" text-anchor="middle">1 · OPERATIONAL INTENTS</text>
+  <text class="f-label dim" x="372" y="28" text-anchor="middle">2 · CELLS THAT CONTAIN THEM</text>
+  <text class="f-label dim" x="640" y="28" text-anchor="middle">3 · SLABS THAT CONTAIN THEM</text>
+
+  <!-- panel 1: the intents themselves, at the same scale as panel 2 -->
+  <polyline class="stroke a-stroke dim" points="24,162 36,154 48,158 56,138 62,122"/>
+  <circle class="a-fill" cx="62" cy="122" r="4.5"/>
+  <rect class="stroke sig-stroke" x="56" y="112" width="36" height="28" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <rect class="stroke sig-stroke" x="76" y="126" width="60" height="48" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <rect class="stroke sig-stroke" x="96" y="144" width="72" height="54" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <text class="f-label sig-fill" x="112" y="246" text-anchor="middle">the next hour</text>
+  <text class="f-note dim" x="112" y="264" text-anchor="middle">three volumes, each with a</text>
+  <text class="f-note dim" x="112" y="280" text-anchor="middle">floor, ceiling and time span</text>
+
+  <!-- panel 2: every hexagon an intent touches, computed by intersection -->
+  <polygon class="panel" points="316.0,101.5 302.0,125.8 274.0,125.8 260.0,101.5 274.0,77.3 302.0,77.3"/>
+  <polygon class="panel" points="316.0,150.0 302.0,174.2 274.0,174.2 260.0,150.0 274.0,125.8 302.0,125.8"/>
+  <polygon class="panel" points="316.0,198.5 302.0,222.7 274.0,222.7 260.0,198.5 274.0,174.2 302.0,174.2"/>
+  <polygon class="stroke a-stroke" points="358.0,125.8 344.0,150.0 316.0,150.0 302.0,125.8 316.0,101.5 344.0,101.5" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="stroke a-stroke" points="358.0,174.2 344.0,198.5 316.0,198.5 302.0,174.2 316.0,150.0 344.0,150.0" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="panel" points="400.0,101.5 386.0,125.8 358.0,125.8 344.0,101.5 358.0,77.3 386.0,77.3"/>
+  <polygon class="stroke a-stroke" points="400.0,150.0 386.0,174.2 358.0,174.2 344.0,150.0 358.0,125.8 386.0,125.8" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="stroke a-stroke" points="400.0,198.5 386.0,222.7 358.0,222.7 344.0,198.5 358.0,174.2 386.0,174.2" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="stroke a-stroke" points="442.0,125.8 428.0,150.0 400.0,150.0 386.0,125.8 400.0,101.5 428.0,101.5" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="stroke a-stroke" points="442.0,174.2 428.0,198.5 400.0,198.5 386.0,174.2 400.0,150.0 428.0,150.0" style="fill:var(--a);fill-opacity:.20"/>
+  <polygon class="panel" points="484.0,101.5 470.0,125.8 442.0,125.8 428.0,101.5 442.0,77.3 470.0,77.3"/>
+  <polygon class="panel" points="484.0,150.0 470.0,174.2 442.0,174.2 428.0,150.0 442.0,125.8 470.0,125.8"/>
+  <polygon class="panel" points="484.0,198.5 470.0,222.7 442.0,222.7 428.0,198.5 442.0,174.2 470.0,174.2"/>
+  <rect class="stroke sig-stroke" x="312" y="112" width="36" height="28" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <rect class="stroke sig-stroke" x="332" y="126" width="60" height="48" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <rect class="stroke sig-stroke" x="352" y="144" width="72" height="54" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <text class="f-label a-fill" x="372" y="246" text-anchor="middle">every cell they touch</text>
+  <text class="f-note dim" x="372" y="264" text-anchor="middle">~120 km across</text>
+  <text class="f-note dim" x="372" y="280" text-anchor="middle">nothing sticks out of the edge</text>
+
+  <!-- panel 3: the same rule vertically -->
+  <rect class="stroke dim" x="562" y="60" width="156" height="34"/>
+  <rect class="stroke a-stroke" x="562" y="94" width="156" height="34" style="fill:var(--a);fill-opacity:.16"/>
+  <rect class="stroke a-stroke" x="562" y="128" width="156" height="34" style="fill:var(--a);fill-opacity:.16"/>
+  <rect class="stroke dim" x="562" y="162" width="156" height="34"/>
+  <rect class="stroke dim" x="562" y="196" width="156" height="34"/>
+  <rect class="stroke sig-stroke" x="580" y="118" width="120" height="37" style="fill:var(--signal);fill-opacity:.10;stroke-width:2"/>
+  <text class="f-label a-fill" x="640" y="246" text-anchor="middle">every slab they touch</text>
+  <text class="f-note dim" x="640" y="264" text-anchor="middle">1,000 m thick each</text>
+  <text class="f-note dim" x="640" y="280" text-anchor="middle">floor to ceiling, inclusive</text>
+
+  <line class="panel" x1="216" y1="50" x2="216" y2="230"/>
+  <line class="panel" x1="524" y1="50" x2="524" y2="230"/>
+  <text class="f-note dim" x="380" y="316" text-anchor="middle">An operator with no forecast grows its current position into a drift circle instead — a bigger declaration, the same guarantee.</text>
+</svg>
+<figcaption><b>An intent becomes a region before it becomes a secret.</b> Coarsening happens first, encryption second — so even a perfect break of the cryptography would reveal only a 120 km box, not an aircraft or its plan. The containment rule is what carries the safety claim: if two craft could be in the same place within the hour, both operators will have declared the cell they would meet in, whatever method each used to arrive at it. And working an hour ahead means the conversation starts while there is still time to have it calmly.</figcaption>
+</figure>
+
+<p>One more number completes the picture. Each operator publishes the most boxes it will ever send in a single exchange, sized to the fleet it actually plans to fly, and its partners refuse anything larger. The limit is a privacy promise as much as a technical one: it caps how much of the sky any operator could probe in one exchange, which is why the operators who admit a newcomer judge it against that fleet.</p>
+
+<p>So what actually crosses the wire? Take an intent that stays within one hexagon over the New York area, between 20,000 and 21,000 m, for the hour from 00:05 UTC. It becomes two <strong>tokens</strong>, one for each clock hour that hour touches: <span class="mono">d:832a10fffffffff:20:482136</span> and <span class="mono">d:832a10fffffffff:20:482137</span>. Every box an operator declares is one token like these. Each is turned into a number by a one-way hash before it is locked, so the padlocks never touch the text itself, and two operators get the same number only from the same token, which is what lets their locked versions match.</p>
+
+<figure>
+<code class="tok"><span class="t-ns">d</span>:<span class="t-cell">832a10fffffffff</span>:<span class="t-band">20</span>:<span class="t-bucket">482136</span></code>
+<dl class="tok-key">
+  <dt class="t-ns">d</dt>
+  <dd>a declared box. The one other kind of token is the canary, written with a <span class="mono">k</span>, described further down.</dd>
+  <dt class="t-cell">832a10fffffffff</dt>
+  <dd>the H3 cell ID: one hexagon of the resolution-3 grid, about 120 km across, written as 15 lowercase hexadecimal characters</dd>
+  <dt class="t-band">20</dt>
+  <dd>the altitude band: height above the WGS84 ellipsoid divided by 1,000 m and rounded down, so 20 covers 20,000 to 21,000 m</dd>
+  <dt class="t-bucket">482136</dt>
+  <dd>the time bucket: whole hours since 1 January 1970 UTC, so 482136 is 00:00 to 01:00 on 1 January 2025</dd>
+</dl>
+<figcaption><b>What is compared is a token, not a position.</b> Every operator builds its tokens from the same grid, the same bands and the same clock, so the same box always gives the same token. A different spelling of it, an uppercase letter or an extra leading zero, gives a different token that matches nothing, which is why the spelling is fixed to the character and tested before any operator joins. These are the tokens of the specification's own worked example.</figcaption>
+</figure>
+
+
+<h2>How blind discovery works</h2>
+
+<p>Only now does the blind part begin. Each operator holds a list of tokens, one per box, that it does not want to hand over, and wants to know which of them the other operator also holds.</p>
+
+<p>That problem has a name — <strong>private set intersection</strong>, or PSI: two parties find the items their lists have in common, and learn nothing about the rest. The trick behind it is an old one in cryptography: padlocks that can be put on in either order. One operator locks every one of its boxes with its own padlock and sends them across. The other adds its padlock to each and sends them back, together with its own boxes under its own padlock; the first adds its padlock to those in turn and returns them. Every box now carries both padlocks, and two boxes locked by the same two padlocks come out identical exactly when what is inside them is the same. Nothing is ever opened.</p>
+
+<p>What each side learns is which of its own boxes the other also declared, and how many boxes the other sent — enough to know who to call, and nothing more. The padlocks are new for every exchange and destroyed when it ends, so no two partners ever see an operator's boxes under the same padlock, and nothing recorded today can be unlocked later.</p>
+
+<p>Every pair of operators runs this every five minutes by default. Who goes first alternates, by a rule both sides work out from the clock and their two names, so there is nothing to negotiate and no scheduler to run.</p>
+
+<figure>
+<svg viewBox="0 0 760 480" role="img" aria-label="One exchange between two operators, every five minutes by default. Message one: A's list of boxes, locked with A's key. Message two: A's list locked again with B's key, in the order it arrived, plus B's own list locked with B's key. Message three: B's list locked again with A's key, plus the number of matches A found. B replies with the number of matches it found, and the two numbers must agree. Both sides then hold the same two double-locked lists; entries locked by both keys come out identical only where the underlying box was the same, and everything else is unreadable to both.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- party headers -->
+  <rect class="stroke a-stroke" x="24" y="20" width="200" height="44" rx="2"/>
+  <text class="f-title a-fill" x="124" y="47" text-anchor="middle">Operator A</text>
+  <rect class="stroke b-stroke" x="536" y="20" width="200" height="44" rx="2"/>
+  <text class="f-title b-fill" x="636" y="47" text-anchor="middle">Operator B</text>
+
+  <text class="f-label dim" x="24" y="96">EVERY CYCLE · FIVE MINUTES BY DEFAULT</text>
+  <line class="panel" x1="300" y1="92" x2="736" y2="92"/>
+
+  <line class="panel" x1="124" y1="106" x2="124" y2="384"/>
+  <line class="panel" x1="636" y1="106" x2="636" y2="384"/>
+
+  <text class="f-label a-fill" x="380" y="130" text-anchor="middle">1 · A's list, locked with A's key</text>
+  <line class="stroke a-stroke" x1="140" y1="144" x2="620" y2="144" marker-end="url(#ah)"/>
+
+  <text class="f-label b-fill" x="380" y="184" text-anchor="middle">2 · A's list locked again with B's key, in the same order,</text>
+  <text class="f-label b-fill" x="380" y="199" text-anchor="middle">plus B's own list, locked with B's key</text>
+  <line class="stroke b-stroke" x1="620" y1="213" x2="140" y2="213" marker-end="url(#ah)"/>
+
+  <text class="f-label a-fill" x="380" y="253" text-anchor="middle">3 · B's list locked again with A's key,</text>
+  <text class="f-label a-fill" x="380" y="268" text-anchor="middle">plus how many matches A found</text>
+  <line class="stroke a-stroke" x1="140" y1="282" x2="620" y2="282" marker-end="url(#ah)"/>
+
+  <text class="f-label b-fill" x="380" y="318" text-anchor="middle">B's reply: how many matches B found</text>
+  <line class="stroke b-stroke" x1="620" y1="332" x2="140" y2="332" marker-end="url(#ah)" stroke-dasharray="4 4"/>
+  <text class="f-note sig-fill" x="380" y="356" text-anchor="middle">the two numbers must agree, or both results are thrown away</text>
+
+  <!-- result -->
+  <rect class="stroke sig-stroke" x="24" y="384" width="712" height="76" rx="2"/>
+  <text class="f-title sig-fill" x="380" y="410" text-anchor="middle">Both sides now hold the same two double-locked lists</text>
+  <text class="f-note" x="380" y="432" text-anchor="middle">Entries locked by both keys come out identical — but only where the underlying box was the same.</text>
+  <text class="f-note" x="380" y="450" text-anchor="middle">Everything else is unreadable scramble to both parties.</text>
+</svg>
+<figcaption><b>Neither side can open the other's list.</b> Each holds only its own key; what they can do is notice that two doubly-locked entries are <em>the same</em>, which happens only when both started from the same patch of airspace. That is the discovery signal. The closing exchange of counts is a cross-check: if the two sides disagree about how many entries matched, both results are thrown away.</figcaption>
+</figure>
+
+<div class="callout">
+<p><strong>The important part is what is missing.</strong> There is no third party in that diagram. No server holds both fleets, no regulator operates a matching service, and neither operator has to trust the other to behave — the mathematics, not the goodwill, is what keeps the non-matching positions private.</p>
+</div>
+
+
+<h2>Knowing who is on the other end</h2>
+
+<p>Comparing blind is only safe if you know who you are comparing with. Two questions sit behind every exchange: <em>is this really who they say they are?</em> and <em>are they permitted to be doing this here?</em> The first is answered on every message, for every pair. The second is an optional layer, described after the network itself.</p>
+
+<p>The simplest answer to the first question would be a shared password: a secret string agreed between two operators and sent with every request. It has two faults, and both grow with the number of operators. The one checking the password also knows it, so a stored message proves only that <em>somebody with the secret</em> sent it, and both parties had it. And every pair needs its own secret, so twenty operators would mean a hundred and ninety of them to agree, distribute, store and rotate.</p>
+
+<p>The Operator Bridge uses a public/private key pair instead. Each operator keeps a private key it never shares, and publishes the matching public key on its own website. Only that operator can produce a valid signature; anyone at all can check one. Twenty operators means twenty published keys rather than a hundred and ninety shared secrets — and nobody has to be trusted with anybody else's.</p>
+
+<p><strong>Finding a key is not trusting it.</strong> A published key raises an obvious question: how do you know the key on a website is really that operator's? The website's address proves only who controls the domain today; a hijacked domain, or a tampered shared list, could put a different key in its place. So the Operator Bridge never trusts a key because of where it was found. Every key has a <em>fingerprint</em>, a short code computed from the key itself, and a key is trusted — <em>pinned</em> — only once its fingerprint has been confirmed by a route that does not pass through the website: two people comparing it on a call, or in person.</p>
+
+<figure>
+<svg viewBox="0 0 760 612" role="img" aria-label="A signed message round trip, on two clocks. Days ahead: each operator generates its own public/private key pair, keeps the private key and publishes the public one, which the other pins once its fingerprint has been confirmed directly; nothing secret ever changes hands. Then, on every message: A signs the message with its private key and sends it with the signature; B checks it with A's public key, asking whether the signature is genuine, whether the body is unaltered byte for byte, and whether it is for the right peer, the right path and recent enough; only then does B process it. B replies, signing with its own private key, and A checks that reply with B's public key by asking the same four questions.">
+  <defs>
+    <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <rect class="stroke a-stroke" x="24" y="20" width="200" height="44" rx="2"/>
+  <text class="f-title a-fill" x="124" y="47" text-anchor="middle">Operator A</text>
+  <rect class="stroke b-stroke" x="536" y="20" width="200" height="44" rx="2"/>
+  <text class="f-title b-fill" x="636" y="47" text-anchor="middle">Operator B</text>
+
+  <!-- the slow clock: one key pair each, made and published long before any message -->
+  <text class="f-label dim" x="24" y="92">DAYS AHEAD</text>
+  <line class="panel" x1="102" y1="88" x2="736" y2="88"/>
+
+  <rect class="stroke a-stroke" x="24" y="100" width="200" height="48" rx="2" style="fill:var(--a);fill-opacity:.10"/>
+  <text class="f-label a-fill" x="124" y="120" text-anchor="middle">private key — kept here</text>
+  <text class="f-label sig-fill" x="124" y="138" text-anchor="middle">public key — published</text>
+  <rect class="stroke b-stroke" x="536" y="100" width="200" height="48" rx="2" style="fill:var(--b);fill-opacity:.10"/>
+  <text class="f-label b-fill" x="636" y="120" text-anchor="middle">private key — kept here</text>
+  <text class="f-label sig-fill" x="636" y="138" text-anchor="middle">public key — published</text>
+
+  <line class="stroke sig-stroke dim" x1="228" y1="124" x2="272" y2="124" stroke-dasharray="4 4" marker-end="url(#ah5)"/>
+  <line class="stroke sig-stroke dim" x1="532" y1="124" x2="488" y2="124" stroke-dasharray="4 4" marker-end="url(#ah5)"/>
+  <rect class="stroke sig-stroke" x="278" y="102" width="204" height="44" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="380" y="122" text-anchor="middle">public halves known</text>
+  <text class="f-note dim" x="380" y="138" text-anchor="middle">confirmed, then pinned</text>
+
+  <text class="f-note dim" x="380" y="174" text-anchor="middle">Nothing secret ever changes hands.</text>
+
+  <!-- the fast clock: what happens to every message from then on -->
+  <text class="f-label dim" x="24" y="204">EVERY MESSAGE FROM THEN ON</text>
+  <line class="panel" x1="208" y1="200" x2="736" y2="200"/>
+
+  <line class="panel" x1="124" y1="214" x2="124" y2="226"/>
+  <line class="panel" x1="124" y1="268" x2="124" y2="516"/>
+  <line class="panel" x1="636" y1="214" x2="636" y2="326"/>
+  <line class="panel" x1="636" y1="406" x2="636" y2="412"/>
+  <line class="panel" x1="636" y1="444" x2="636" y2="560"/>
+
+  <rect class="stroke a-stroke" x="34" y="226" width="180" height="42" rx="2" style="fill:var(--a);fill-opacity:.10"/>
+  <text class="f-label a-fill" x="124" y="244" text-anchor="middle">A signs the message</text>
+  <text class="f-note dim" x="124" y="260" text-anchor="middle">with its private key</text>
+
+  <text class="f-label a-fill" x="380" y="296" text-anchor="middle">the message, and A's signature over it</text>
+  <line class="stroke a-stroke" x1="140" y1="310" x2="620" y2="310" marker-end="url(#ah5)"/>
+
+  <rect class="stroke sig-stroke" x="536" y="326" width="200" height="80" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="636" y="346" text-anchor="middle">checks with A's public key</text>
+  <text class="f-note dim" x="636" y="364" text-anchor="middle">signature genuine?</text>
+  <text class="f-note dim" x="636" y="380" text-anchor="middle">body unaltered, byte for byte?</text>
+  <text class="f-note dim" x="636" y="396" text-anchor="middle">right peer, right path, recent?</text>
+
+  <rect class="stroke b-stroke" x="536" y="412" width="200" height="32" rx="2" style="fill:var(--b);fill-opacity:.10"/>
+  <text class="f-label b-fill" x="636" y="432" text-anchor="middle">only then is it processed</text>
+
+  <text class="f-label b-fill" x="380" y="470" text-anchor="middle">the reply, and B's signature over it</text>
+  <text class="f-note dim" x="380" y="486" text-anchor="middle">signed with B's own private key</text>
+  <line class="stroke b-stroke" x1="620" y1="500" x2="140" y2="500" marker-end="url(#ah5)"/>
+
+  <rect class="stroke sig-stroke" x="24" y="516" width="200" height="44" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="124" y="536" text-anchor="middle">checks with B's public key</text>
+  <text class="f-note dim" x="124" y="552" text-anchor="middle">the same four questions</text>
+
+  <text class="f-note dim" x="380" y="592" text-anchor="middle">No secret ever crosses the wire. The private key only signs; the public key only checks.</text>
+</svg>
+<figcaption><b>The private key never moves.</b> Making the pair and publishing the public half happens once, days before any of it is used; from then on every message carries a signature only its sender could have produced, and checking one needs nothing but the pinned key — no lookup, no shared secret, no third party. The same four questions are asked of the reply, in the other direction. A password proves you know a secret; a signature proves you wrote a message — and it goes on proving it long after the message has been stored, which is what makes an abandoned exchange accountable rather than merely annoying.</figcaption>
+</figure>
+
+<p>A signature here covers more than the content of the message. It also covers the address of the operator the message is meant for, the step of the exchange it belongs to, and the moment it was made. A message copied and replayed to a different operator, moved to a different step, or sent again a few minutes later fails the check. And the name inside a message must be the name its signing key belongs to: an operator cannot speak for another, even holding a perfectly good key of its own.</p>
+
+<p>Confirming every key directly with every other operator would not scale; it is the hundred-and-ninety problem again. So only the founding operators did it, once, with each other. Everyone after them is <em>introduced</em>. When a new operator joins, two operators already in the network — its sponsors — confirm its fingerprint with it directly, and each signs a short statement, an introduction, saying in effect <em>this fingerprint is that operator's key</em>. Both introductions are published in the participant index, the shared list of operators described below. Every other operator's software checks the two signatures with keys it already trusts, and when both hold it can accept the new key without anyone doing anything by hand.</p>
+
+<figure>
+<svg viewBox="0 0 760 352" role="img" aria-label="How a new operator's key comes to be trusted, in three steps. First, the operator makes a public/private key pair, keeps the private key and publishes the public key; the key has a fingerprint, a short code computed from the key itself. Second, two operators already in the network, its sponsors, each compare that fingerprint with the newcomer directly, on a call or in person, and each signs an introduction saying the fingerprint is that operator's key. Third, both introductions are published in the participant index; every other operator's software reads the index, checks for two valid signatures from live operators whose keys it already trusts, and only then pins the key. An altered entry fails the check. The founding operators confirmed each other directly, once; everyone after them is introduced.">
+  <defs>
+    <marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text class="f-label dim" x="126" y="28" text-anchor="middle">1 · MADE AND PUBLISHED</text>
+  <text class="f-label dim" x="380" y="28" text-anchor="middle">2 · CONFIRMED DIRECTLY</text>
+  <text class="f-label dim" x="634" y="28" text-anchor="middle">3 · ACCEPTED BY THE REST</text>
+
+  <!-- panel 1: the newcomer's own key -->
+  <rect class="stroke" x="24" y="50" width="204" height="40" rx="2"/>
+  <text class="f-title" x="126" y="75" text-anchor="middle" fill="currentColor">New operator</text>
+  <rect class="stroke dim" x="24" y="104" width="204" height="52" rx="2"/>
+  <text class="f-label" x="126" y="125" text-anchor="middle" fill="currentColor">private key — kept</text>
+  <text class="f-label sig-fill" x="126" y="143" text-anchor="middle">public key — published</text>
+  <rect class="stroke sig-stroke" x="24" y="170" width="204" height="54" rx="2" style="fill:var(--signal);fill-opacity:.07" stroke-dasharray="4 3"/>
+  <text class="f-label dim" x="126" y="191" text-anchor="middle">its fingerprint</text>
+  <text class="f-label sig-fill" x="126" y="211" text-anchor="middle">q7fK…X9tw</text>
+  <text class="f-note dim" x="126" y="250" text-anchor="middle" fill="currentColor">a short code computed</text>
+  <text class="f-note dim" x="126" y="266" text-anchor="middle" fill="currentColor">from the key itself</text>
+
+  <!-- panel 2: two sponsors, each by a route that is not the website -->
+  <rect class="stroke a-stroke" x="270" y="50" width="100" height="40" rx="2"/>
+  <text class="f-label a-fill" x="320" y="74" text-anchor="middle">sponsor</text>
+  <rect class="stroke b-stroke" x="390" y="50" width="100" height="40" rx="2"/>
+  <text class="f-label b-fill" x="440" y="74" text-anchor="middle">sponsor</text>
+  <text class="f-note" x="380" y="118" text-anchor="middle" fill="currentColor">each compares the fingerprint</text>
+  <text class="f-note" x="380" y="134" text-anchor="middle" fill="currentColor">with the newcomer directly —</text>
+  <text class="f-note" x="380" y="150" text-anchor="middle" fill="currentColor">on a call, or in person</text>
+  <line class="stroke a-stroke dim" x1="320" y1="160" x2="320" y2="184" marker-end="url(#ah7)"/>
+  <line class="stroke b-stroke dim" x1="440" y1="160" x2="440" y2="184" marker-end="url(#ah7)"/>
+  <rect class="stroke a-stroke" x="270" y="188" width="100" height="44" rx="2" style="fill:var(--a);fill-opacity:.10"/>
+  <text class="f-label a-fill" x="320" y="207" text-anchor="middle">introduction</text>
+  <text class="f-note dim" x="320" y="223" text-anchor="middle" fill="currentColor">signed</text>
+  <rect class="stroke b-stroke" x="390" y="188" width="100" height="44" rx="2" style="fill:var(--b);fill-opacity:.10"/>
+  <text class="f-label b-fill" x="440" y="207" text-anchor="middle">introduction</text>
+  <text class="f-note dim" x="440" y="223" text-anchor="middle" fill="currentColor">signed</text>
+  <text class="f-note dim" x="380" y="258" text-anchor="middle" fill="currentColor">“this fingerprint is</text>
+  <text class="f-note dim" x="380" y="274" text-anchor="middle" fill="currentColor">that operator's key”</text>
+
+  <line class="stroke sig-stroke dim" x1="494" y1="196" x2="528" y2="104" stroke-dasharray="4 4" marker-end="url(#ah7)"/>
+
+  <!-- panel 3: everyone else checks the signatures, not the list -->
+  <rect class="stroke sig-stroke" x="532" y="50" width="204" height="68" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="634" y="70" text-anchor="middle">participant index</text>
+  <rect class="stroke a-stroke" x="550" y="82" width="80" height="24" rx="2" style="fill:var(--a);fill-opacity:.10"/>
+  <text class="f-label a-fill" x="590" y="98" text-anchor="middle">intro 1</text>
+  <rect class="stroke b-stroke" x="638" y="82" width="80" height="24" rx="2" style="fill:var(--b);fill-opacity:.10"/>
+  <text class="f-label b-fill" x="678" y="98" text-anchor="middle">intro 2</text>
+  <line class="stroke dim" x1="634" y1="122" x2="634" y2="146" marker-end="url(#ah7)"/>
+  <text class="f-note dim" x="644" y="139" fill="currentColor">read daily</text>
+  <rect class="stroke" x="532" y="150" width="204" height="82" rx="2"/>
+  <text class="f-label" x="634" y="170" text-anchor="middle" fill="currentColor">every other operator</text>
+  <text class="f-note dim" x="634" y="189" text-anchor="middle" fill="currentColor">two valid signatures?</text>
+  <text class="f-note dim" x="634" y="205" text-anchor="middle" fill="currentColor">from live operators?</text>
+  <text class="f-note dim" x="634" y="221" text-anchor="middle" fill="currentColor">with keys it already trusts?</text>
+  <rect class="stroke sig-stroke" x="532" y="244" width="204" height="30" rx="2" style="fill:var(--signal);fill-opacity:.10"/>
+  <text class="f-label sig-fill" x="634" y="263" text-anchor="middle">then the key is pinned</text>
+  <text class="f-note dim" x="634" y="294" text-anchor="middle" fill="currentColor">an altered entry fails the check</text>
+
+  <line class="panel" x1="252" y1="44" x2="252" y2="300"/>
+  <line class="panel" x1="508" y1="44" x2="508" y2="300"/>
+
+  <text class="f-note dim" x="380" y="334" text-anchor="middle" fill="currentColor">The founding operators confirmed each other directly, once. Everyone after them is introduced.</text>
+</svg>
+<figcaption><b>Where a key was found never counts as evidence.</b> Trust comes from people confirming the fingerprint directly — the founders with each other, and every later operator with two sponsors, whose signatures then travel through the index. Nothing about the index itself has to be trusted: an introduction either verifies with a key the reader already trusts, or it counts for nothing.</figcaption>
+</figure>
+
+<p>The same mechanism handles change. An operator replacing its key publishes the new one alongside the old and introduces it with a signature from the old one. Its partners can pick the new key up on their next daily read of the index, or confirm it directly as before; the old key keeps working for at least a week, and the new one starts signing only once every partner has had time to pick it up. Withdrawal is the reverse: remove a key's introductions from the index, and every partner that accepted the key through them drops it within a day.</p>
+
+<p>One looseness is deliberate. Who may vouch for a key is kept separate from the exchange itself. Today it is any two live operators, which suits a handful of companies that have signed the same participation agreement. If the sector settles on a common trust hierarchy — identity certificates from a recognised aviation authority, the route the State Bridge draft proposes for its next version — that can take the sponsors' place without changing a single message of the exchange.</p>
+
+<aside class="carve" aria-labelledby="carve-certs">
+<p class="kicker">Looking ahead</p>
+<h3 id="carve-certs">The path to aviation certificates</h3>
+<p>Pinning suits a handful of operators who can call one another. At the scale of an industry, the natural way to vouch for keys is a certificate from an aviation authority: in the United States under the FAA's certificate policy for non-person entities, and across borders under the ICAO International Aviation Trust Framework, whose common certificate policy the FAA's is built on. The Operator Bridge was designed so that the move changes none of its messages. It takes four steps.</p>
+<ol>
+  <li><strong>Keys of the right kind, today.</strong> Every operator already signs with an ECDSA P-256 key, a key type the FAA's policy issues device certificates for.</li>
+  <li><strong>A certificate beside every key.</strong> An operator's published key can already carry a certificate chain, and a self-signed one is recommended to begin with. Replacing it with a certificate issued by an aviation authority is an ordinary key rotation: no new message and no new field.</li>
+  <li><strong>The chain checked alongside the pin.</strong> The optional authorization profile lets a pair name the root certificates it trusts. Each partner's certificate must then chain to one of them, and revocation lists are checked at least once a day. For now the chain is an extra check, and the pin still decides.</li>
+  <li><strong>The root in place of the pins.</strong> Once operators hold such certificates, a certificate that chains to an agreed root can stand in for per-operator pins and sponsors' introductions. Something is still trusted by hand, but it is a root rather than every operator's key. This step changes the rule for accepting a key, in a later revision or an optional profile, and leaves the exchange untouched.</li>
+</ol>
+<p>The trade is scale, regulatory standing and key rotation without anyone confirming a new fingerprint, against an authority that can exclude an operator by declining to certify it. Pins can stay as the fallback. Nothing here waits on issuance: a certificate needs a sponsor holding an FAA credential and the policy authority's agreement, and today's pins work without one.</p>
+</aside>
+
+
+<h2>How the network is built</h2>
+
+<p>Nothing above assumed there were only two operators. The Operator Bridge is written for a handful — three to begin with — and it scales in the simplest way available: <strong>every pair of operators runs its own exchange, directly, independently of every other pair.</strong></p>
+
+<figure>
+<svg viewBox="0 0 760 296" role="img" aria-label="Three operators form three independent pairs; four operators form six. Every pair runs its own exchange with its own keys, so adding an operator adds new pairs without changing any existing one.">
+  <line class="panel" x1="380" y1="30" x2="380" y2="266"/>
+
+  <text class="f-title" x="200" y="44" text-anchor="middle" fill="currentColor">Three operators</text>
+  <text class="f-label sig-fill" x="200" y="62" text-anchor="middle">3 independent pairs</text>
+  <line class="stroke dim" x1="200" y1="96" x2="132" y2="212"/>
+  <line class="stroke dim" x1="200" y1="96" x2="268" y2="212"/>
+  <line class="stroke dim" x1="132" y1="212" x2="268" y2="212"/>
+  <circle class="stroke a-stroke" cx="200" cy="96" r="21" style="fill:var(--surface)"/>
+  <text class="f-label a-fill" x="200" y="101" text-anchor="middle">A</text>
+  <circle class="stroke b-stroke" cx="132" cy="212" r="21" style="fill:var(--surface)"/>
+  <text class="f-label b-fill" x="132" y="217" text-anchor="middle">B</text>
+  <circle class="stroke sig-stroke" cx="268" cy="212" r="21" style="fill:var(--surface)"/>
+  <text class="f-label sig-fill" x="268" y="217" text-anchor="middle">C</text>
+
+  <text class="f-title" x="580" y="44" text-anchor="middle" fill="currentColor">Four operators</text>
+  <text class="f-label sig-fill" x="580" y="62" text-anchor="middle">6 independent pairs</text>
+  <line class="stroke dim" x1="512" y1="106" x2="648" y2="106"/>
+  <line class="stroke dim" x1="512" y1="212" x2="648" y2="212"/>
+  <line class="stroke dim" x1="512" y1="106" x2="512" y2="212"/>
+  <line class="stroke dim" x1="648" y1="106" x2="648" y2="212"/>
+  <line class="stroke dim" x1="512" y1="106" x2="648" y2="212"/>
+  <line class="stroke dim" x1="648" y1="106" x2="512" y2="212"/>
+  <circle class="stroke a-stroke" cx="512" cy="106" r="21" style="fill:var(--surface)"/>
+  <text class="f-label a-fill" x="512" y="111" text-anchor="middle">A</text>
+  <circle class="stroke b-stroke" cx="648" cy="106" r="21" style="fill:var(--surface)"/>
+  <text class="f-label b-fill" x="648" y="111" text-anchor="middle">B</text>
+  <circle class="stroke sig-stroke" cx="512" cy="212" r="21" style="fill:var(--surface)"/>
+  <text class="f-label sig-fill" x="512" y="217" text-anchor="middle">C</text>
+  <circle class="stroke" cx="648" cy="212" r="21" style="fill:var(--surface)"/>
+  <text class="f-label" x="648" y="217" text-anchor="middle" fill="currentColor">D</text>
+
+  <text class="f-note" x="200" y="256" text-anchor="middle" fill="currentColor">Each line is a complete, separate exchange:</text>
+  <text class="f-note" x="200" y="272" text-anchor="middle" fill="currentColor">its own keys, its own turn to go first.</text>
+  <text class="f-note" x="580" y="256" text-anchor="middle" fill="currentColor">A fourth operator adds three new lines</text>
+  <text class="f-note" x="580" y="272" text-anchor="middle" fill="currentColor">and changes nothing about the first three.</text>
+</svg>
+<figcaption><b>No hub, and nothing shared while exchanging.</b> Each exchange uses fresh padlocks with one partner only, so two operators comparing notes learn nothing more about a third than each already learned from its own exchange with it. Each pair sends at its own moment within the five minutes, derived from the pair's names and the clock, so the network never fires all at once. Onboarding a new operator is a series of introductions, not a migration.</figcaption>
+</figure>
+
+<p>The price of that simplicity is arithmetic: the number of exchanges grows with the square of the number of operators. Three operators make three pairs, twenty make a hundred and ninety, and a hundred would make nearly five thousand. That is easy for a handful. Somewhere beyond it we expect hubs to form, with a provider running discovery for several operators at once. Unlike a custodian, a hub would be chosen by the operators it serves and would hold only their data — never a picture of everyone's airspace.</p>
+
+<p>Each operator runs its own endpoint on its own systems, holds its own key and keeps its own clock. There is no central server to host, fund or trust, and so no custodian to agree on. What the operators share is one repository, which every operator can read and none can change alone, and a test peer run from it:</p>
+
+<ul class="rules">
+  <li>
+    <h3>The specification and its test suite</h3>
+    <p>The rules, and a published set of test cases that every implementation must reproduce exactly — from the shared settings to every defined error.</p>
+  </li>
+  <li>
+    <h3>A reference implementation, and a hosted test peer</h3>
+    <p>The reference answers exactly as the specification says. A copy of it runs at a fixed address, so that every newcomer is measured against the same thing; it is a test target, not an operator, and declares only synthetic craft over open ocean.</p>
+  </li>
+  <li>
+    <h3>The participant index</h3>
+    <p>One file listing every operator: its name, its address, where its public key is published, the most boxes it will send, who its alerts reach, its status — and the introductions that vouch for its key.</p>
+  </li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 760 412" role="img" aria-label="How the network is built. Along the top, the shared pieces, consulted ahead of time and never during an exchange: the protocol repository, holding the specification, the test suite, the reference implementation and the participant index; and the hosted test peer, where newcomers exchange first, which is a test target and not an operator. Below, three operators, each with its own endpoint, key and clock. Every two of them exchange directly, signed, every five minutes by default, and each reads the participant index at least once a day. Nothing sits between them.">
+  <defs>
+    <marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text class="f-label dim" x="24" y="28">SHARED · CONSULTED AHEAD OF TIME, NEVER DURING AN EXCHANGE</text>
+  <line class="panel" x1="446" y1="24" x2="736" y2="24"/>
+
+  <rect class="stroke sig-stroke" x="24" y="42" width="476" height="76" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-title sig-fill" x="262" y="66" text-anchor="middle">The protocol repository</text>
+  <text class="f-note" x="262" y="86" text-anchor="middle" fill="currentColor">specification · test suite · reference implementation</text>
+  <text class="f-label sig-fill" x="262" y="106" text-anchor="middle">+ the participant index</text>
+
+  <rect class="stroke dim" x="516" y="42" width="220" height="76" rx="2" stroke-dasharray="4 3"/>
+  <text class="f-title" x="626" y="66" text-anchor="middle" fill="currentColor">Hosted test peer</text>
+  <text class="f-note dim" x="626" y="86" text-anchor="middle" fill="currentColor">where newcomers exchange first</text>
+  <text class="f-note dim" x="626" y="104" text-anchor="middle" fill="currentColor">a test target, not an operator</text>
+
+  <!-- reads: ahead of time, never mid-exchange -->
+  <line class="stroke dim" x1="380" y1="178" x2="380" y2="124" stroke-dasharray="2 4" marker-end="url(#ah8)"/>
+  <line class="stroke dim" x1="130" y1="304" x2="130" y2="124" stroke-dasharray="2 4" marker-end="url(#ah8)"/>
+  <line class="stroke dim" x1="596" y1="304" x2="470" y2="124" stroke-dasharray="2 4" marker-end="url(#ah8)"/>
+  <text class="f-note dim" x="368" y="156" text-anchor="end" fill="currentColor">read at least daily</text>
+
+  <!-- the exchanges: every pair, directly -->
+  <line class="stroke" x1="300" y1="230" x2="210" y2="304"/>
+  <line class="stroke" x1="460" y1="230" x2="550" y2="304"/>
+  <line class="stroke" x1="220" y1="330" x2="540" y2="330"/>
+  <text class="f-label" x="380" y="322" text-anchor="middle" fill="currentColor">signed, direct, every five minutes</text>
+
+  <rect class="stroke a-stroke" x="290" y="178" width="180" height="52" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title a-fill" x="380" y="200" text-anchor="middle">Operator A</text>
+  <text class="f-note dim" x="380" y="218" text-anchor="middle" fill="currentColor">own endpoint, key and clock</text>
+  <rect class="stroke b-stroke" x="40" y="304" width="180" height="52" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title b-fill" x="130" y="326" text-anchor="middle">Operator B</text>
+  <text class="f-note dim" x="130" y="344" text-anchor="middle" fill="currentColor">own endpoint, key and clock</text>
+  <rect class="stroke" x="540" y="304" width="180" height="52" rx="2" style="fill:var(--surface)"/>
+  <text class="f-title" x="630" y="326" text-anchor="middle" fill="currentColor">Operator C</text>
+  <text class="f-note dim" x="630" y="344" text-anchor="middle" fill="currentColor">own endpoint, key and clock</text>
+
+  <text class="f-note dim" x="380" y="394" text-anchor="middle" fill="currentColor">Nothing sits between them: every exchange runs directly, on the two operators' own systems.</text>
+</svg>
+<figcaption><b>Nothing sits in the middle.</b> Every exchange runs directly between the two operators concerned, on their own systems and their own clocks. The shared pieces are consulted ahead of time and never while an exchange is running, so none of them is on the path of any exchange.</figcaption>
+</figure>
+
+<p>The index is a directory, not an authority. It holds no positions, and no key fingerprint on its own: a fingerprint appears only inside the introductions that vouch for it, so an altered entry simply fails the check. Each operator's software reads it at least once a day, and never during an exchange. Every two operators it lists as <em>live</em> form a pair automatically, on default settings; the index records only the exceptions, such as a pair that either side has chosen to suspend. The State Bridge draft proposes extending the same list to states and their data clients, so that both bridges share one directory of participants.</p>
+
+<p><strong>Joining is a procedure, not a negotiation.</strong> A newcomer passes three gates, each with written exit criteria, and records every step on a single join request in the repository. Only its two sponsors do anything by hand:</p>
+
+<ol class="rules">
+  <li>
+    <h3>Apply <span class="tag">candidate</span></h3>
+    <p>Sign the participation agreement and publish an entry in the index: the address, where the key is published, the most boxes the operator will send and how that number was sized, and who its alerts reach. The key's fingerprint is not in it yet.</p>
+  </li>
+  <li>
+    <h3>Gate 1 · on its own <span class="tag">qualified</span></h3>
+    <p>Pass the test suite in its own build, then exchange with the hosted test peer in both directions: a craft planted in one of the peer's cells must be found, and one planted far away must not. The test peer signs a record of each exchange, which a maintainer from another operator checks against the newcomer's own.</p>
+  </li>
+  <li>
+    <h3>Gate 2 · with two sponsors <span class="tag">live</span></h3>
+    <p>The sponsors confirm the key's fingerprint directly and run about an hour of synthetic exchanges with the newcomer in both directions. One deliberately broken exchange each way must be refused and recorded as a failure, and one test alert must reach a person. Then each sponsor signs the introduction.</p>
+  </li>
+  <li>
+    <h3>Gate 3 · the shadow week <span class="tag">acting on matches</span></h3>
+    <p>Every live operator, the sponsors included, picks the newcomer up from the index and starts exchanging with it in shadow mode: the full exchange every cycle, recorded and checked, but no action on matches. A pair leaves shadow mode once seven days of cycles have all come back clean; a failure restarts the count. Nobody signs anything.</p>
+  </li>
+</ol>
+
+<p>None of it needs a craft in the air. The target is about two weeks from application; an applicant that has not gone live within four weeks is withdrawn, and may reapply when ready.</p>
+
+<p>The rules change the way everything else in the repository does: a proposed change is reviewed and merged by a maintainer from a different operator than the one proposing it, and nothing merges while the automated checks fail. A change to the shared settings or to the messages themselves needs every live operator's agreement. The repository is kept by the operator that wrote the protocol for now, and is to be transferred to the HAPS Alliance operators' sub-group. Whoever holds it keeps rules, code and a test peer — never operational data: no real position ever passes through it.</p>
+
+
+<h2>Permission from a state</h2>
+
+<p>The second question — <em>are they permitted to be doing this here?</em> — is where states come in. Unlike everything above, it is not part of the base exchange: two operators can run the whole protocol without it, and what follows describes an optional extension a pair can switch on by agreement. When it is active, each operator carries a credential, signed by an authority, naming the airspace it is cleared to operate in. Operators check each other's credential before any positions are compared, and only exchange over airspace where <em>both</em> are cleared. In the current phase that authority is a stand-in: real to the extent that every check here runs for real, but not yet a state, so the mechanism is demonstrated without yet being enforced by anyone with the standing to enforce it.</p>
+
+<figure>
+<svg viewBox="0 0 760 340" role="img" aria-label="Two designs compared. On the left, a central service sits between both operators and sees everything. On the right, an authority signs credentials in advance and is not in the exchange path at all; operators verify each other's credentials directly.">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- divider -->
+  <line class="panel" x1="380" y1="24" x2="380" y2="316"/>
+
+  <!-- LEFT: centralised -->
+  <text class="f-title dim" x="186" y="42" text-anchor="middle">The centralised way</text>
+  <rect class="stroke dim" x="34" y="196" width="120" height="42" rx="2"/>
+  <text class="f-label" x="94" y="222" text-anchor="middle" fill="currentColor">Operator A</text>
+  <rect class="stroke dim" x="218" y="196" width="120" height="42" rx="2"/>
+  <text class="f-label" x="278" y="222" text-anchor="middle" fill="currentColor">Operator B</text>
+  <rect class="stroke sig-stroke" x="126" y="76" width="120" height="48" rx="2" style="fill:var(--signal);fill-opacity:.10"/>
+  <text class="f-label sig-fill" x="186" y="97" text-anchor="middle">central service</text>
+  <text class="f-label sig-fill" x="186" y="112" text-anchor="middle">sees everything</text>
+  <line class="stroke dim" x1="110" y1="192" x2="160" y2="128" marker-end="url(#ah2)"/>
+  <line class="stroke dim" x1="262" y1="192" x2="212" y2="128" marker-end="url(#ah2)"/>
+  <text class="f-note dim" x="186" y="284" text-anchor="middle" fill="currentColor">Someone must host it, fund it,</text>
+  <text class="f-note dim" x="186" y="300" text-anchor="middle" fill="currentColor">and be trusted with both fleets.</text>
+
+  <!-- RIGHT: credentials -->
+  <text class="f-title" x="574" y="42" text-anchor="middle" fill="currentColor">Credentials instead</text>
+  <rect class="stroke a-stroke" x="422" y="196" width="120" height="42" rx="2"/>
+  <text class="f-label a-fill" x="482" y="222" text-anchor="middle">Operator A</text>
+  <rect class="stroke b-stroke" x="606" y="196" width="120" height="42" rx="2"/>
+  <text class="f-label b-fill" x="666" y="222" text-anchor="middle">Operator B</text>
+
+  <rect class="stroke sig-stroke" x="514" y="76" width="120" height="48" rx="2"/>
+  <text class="f-label sig-fill" x="574" y="97" text-anchor="middle">State authority</text>
+  <text class="f-label sig-fill" x="574" y="112" text-anchor="middle">signs, in advance</text>
+  <line class="stroke sig-stroke dim" x1="530" y1="128" x2="490" y2="190" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+  <line class="stroke sig-stroke dim" x1="618" y1="128" x2="658" y2="190" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+
+  <line class="stroke" x1="546" y1="217" x2="602" y2="217" marker-end="url(#ah2)"/>
+  <line class="stroke" x1="602" y1="217" x2="546" y2="217" marker-end="url(#ah2)"/>
+  <text class="f-label dim" x="574" y="256" text-anchor="middle">exchange</text>
+
+  <text class="f-note sig-fill" x="574" y="284" text-anchor="middle">The authority hosts nothing and sees nothing.</text>
+  <text class="f-note sig-fill" x="574" y="300" text-anchor="middle">It controls by signing — and revokes by not re-signing.</text>
+</svg>
+<figcaption><b>The difference is the missing arrow.</b> A state keeps real control over who may operate in its airspace, without running a service, holding anyone's data, or being available at the moment two aircraft need to be kept apart. Withdrawing permission means declining to renew a short-lived credential — the operator drops out on its own.</figcaption>
+</figure>
+
+<p>The mechanism is the one the State Bridge draft uses for its own credentials: a short statement signed by a state authority, renewed to keep permission open and simply not renewed to withdraw it. When the extension is active, the check happens <em>before</em> any positions are compared, and it does real work: it decides which parts of the map are eligible to be discussed at all. Airspace where the two operators are not both cleared is dropped from the declaration entirely — not encrypted and withheld, simply never included.</p>
+
+<figure>
+<svg viewBox="0 0 760 336" role="img" aria-label="Three steps before any positions are compared: the operators exchange credentials and verify each other's signature and validity; they compute the airspace both are cleared for and confirm they agree by comparing a digest; and each drops every map cell outside that shared airspace before encrypting anything.">
+  <defs>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text class="f-label dim" x="130" y="30" text-anchor="middle">1 · CREDENTIALS EXCHANGED</text>
+  <text class="f-label dim" x="382" y="30" text-anchor="middle">2 · SHARED AIRSPACE AGREED</text>
+  <text class="f-label dim" x="636" y="30" text-anchor="middle">3 · THE REST PRUNED</text>
+
+  <!-- panel 1 -->
+  <rect class="stroke a-stroke" x="34" y="66" width="88" height="38" rx="2"/>
+  <text class="f-label a-fill" x="78" y="90" text-anchor="middle">A</text>
+  <rect class="stroke b-stroke" x="138" y="66" width="88" height="38" rx="2"/>
+  <text class="f-label b-fill" x="182" y="90" text-anchor="middle">B</text>
+  <line class="stroke dim" x1="122" y1="122" x2="138" y2="122"/>
+  <line class="stroke dim" x1="78" y1="104" x2="78" y2="140" marker-end="url(#ah3)"/>
+  <line class="stroke dim" x1="182" y1="104" x2="182" y2="140" marker-end="url(#ah3)"/>
+  <rect class="stroke sig-stroke" x="34" y="142" width="192" height="62" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="130" y="163" text-anchor="middle">state-signed credential</text>
+  <text class="f-note" x="130" y="182" text-anchor="middle" fill="currentColor">signature genuine?</text>
+  <text class="f-note" x="130" y="198" text-anchor="middle" fill="currentColor">still in date?</text>
+  <text class="f-note dim" x="130" y="234" text-anchor="middle" fill="currentColor">Either answer is no,</text>
+  <text class="f-note dim" x="130" y="250" text-anchor="middle" fill="currentColor">and nothing proceeds.</text>
+
+  <!-- panel 2 -->
+  <text class="f-label a-fill" x="290" y="80">A cleared for</text>
+  <text class="f-label" x="390" y="80" fill="currentColor">FR · DE · INTL</text>
+  <text class="f-label b-fill" x="290" y="104">B cleared for</text>
+  <text class="f-label" x="390" y="104" fill="currentColor">DE · ES · INTL</text>
+  <line class="stroke dim" x1="290" y1="118" x2="474" y2="118"/>
+  <text class="f-label sig-fill" x="290" y="142">both</text>
+  <text class="f-label sig-fill" x="390" y="142">DE · INTL</text>
+  <rect class="stroke dim" x="290" y="162" width="184" height="52" rx="2"/>
+  <text class="f-note" x="382" y="182" text-anchor="middle" fill="currentColor">Each side hashes that list</text>
+  <text class="f-note" x="382" y="198" text-anchor="middle" fill="currentColor">and compares the result.</text>
+  <text class="f-note dim" x="382" y="234" text-anchor="middle" fill="currentColor">Different answers means</text>
+  <text class="f-note dim" x="382" y="250" text-anchor="middle" fill="currentColor">stop — before any cell moves.</text>
+
+  <!-- panel 3: hex flower split by a border -->
+  <polygon class="stroke dim" points="660.0,134.4 648.0,155.2 624.0,155.2 612.0,134.4 624.0,113.6 648.0,113.6"/>
+  <polygon class="stroke dim" points="696.0,155.2 684.0,176.0 660.0,176.0 648.0,155.2 660.0,134.4 684.0,134.4"/>
+  <polygon class="stroke dim" points="624.0,155.2 612.0,176.0 588.0,176.0 576.0,155.2 588.0,134.4 612.0,134.4"/>
+  <polygon class="stroke a-stroke" points="660.0,176.0 648.0,196.8 624.0,196.8 612.0,176.0 624.0,155.2 648.0,155.2" style="fill:var(--a);fill-opacity:.16"/>
+  <polygon class="stroke a-stroke" points="696.0,196.8 684.0,217.6 660.0,217.6 648.0,196.8 660.0,176.0 684.0,176.0" style="fill:var(--a);fill-opacity:.16"/>
+  <polygon class="stroke a-stroke" points="660.0,217.6 648.0,238.4 624.0,238.4 612.0,217.6 624.0,196.8 648.0,196.8" style="fill:var(--a);fill-opacity:.16"/>
+  <polygon class="stroke a-stroke" points="624.0,196.8 612.0,217.6 588.0,217.6 576.0,196.8 588.0,176.0 612.0,176.0" style="fill:var(--a);fill-opacity:.16"/>
+  <line class="stroke sig-stroke" x1="562" y1="168" x2="710" y2="146" stroke-dasharray="6 4"/>
+  <text class="f-label sig-fill" x="636" y="112" text-anchor="middle">not cleared — dropped</text>
+  <text class="f-label a-fill" x="636" y="262" text-anchor="middle">cleared — declared</text>
+  <text class="f-note dim" x="636" y="292" text-anchor="middle" fill="currentColor">The dropped cells are never</text>
+  <text class="f-note dim" x="636" y="308" text-anchor="middle" fill="currentColor">encrypted, sent, or mentioned.</text>
+
+  <line class="panel" x1="252" y1="52" x2="252" y2="262"/>
+  <line class="panel" x1="512" y1="52" x2="512" y2="262"/>
+</svg>
+<figcaption><b>Permission is settled before privacy is needed.</b> A cell outside the shared clearance is not hidden by the cryptography — it is removed before the cryptography starts, so there is nothing to hide. The digest comparison in the middle step exists because the alternative failure is silent: two operators pruning to different maps would still complete an exchange, find nothing, and have no way to know why.</figcaption>
+</figure>
+
+<p>Switched on, the extension adds two slower clocks to the exchange. The credential is reissued every few days and never fetched while an exchange is running, so a slow or unavailable authority can delay a renewal but never an exchange. The pruning happens before each cycle, before anything is locked. Then the first two messages each carry the sender's credential and its digest of the shared airspace, both checked before a single box is read; the third carries neither, because by then there is nothing left to establish. The authority itself is never contacted: it signed days earlier, and it is no more part of the exchange than it is part of the diagram.</p>
+
+
+<h2>What makes the answer trustworthy</h2>
+
+<p>A system like this has one dangerous failure: it breaks quietly and keeps reporting <em>nobody to talk to</em>. An empty result and a broken exchange look identical from the outside — and an operator who is never told to coordinate cannot tell whether that is good news or no news. Three rules exist to make that impossible.</p>
+
+<ul class="rules">
+  <li>
+    <h3>A failure is never recorded as “nobody there”</h3>
+    <p>If an exchange fails, times out, or is interrupted, the record says <em>unknown</em> — never “no counterparties.” Absence of information is not the same claim as an empty sky, and the two are never allowed to blur.</p>
+  </li>
+  <li>
+    <h3>Both sides must agree on the count</h3>
+    <p>Each side works out how many matches it found and the two numbers are compared. If they disagree, both results are thrown away and someone is told. Two independent implementations quietly disagreeing is exactly the bug this catches.</p>
+  </li>
+  <li>
+    <h3>A known answer is checked every cycle</h3>
+    <p>Both operators also declare one agreed canary, derived the same way independently on both sides, that is guaranteed to match. If it fails to come back, the exchange is broken — and it says so, instead of quietly reporting that there is nobody to coordinate with.</p>
+  </li>
+</ul>
+
+<div class="callout">
+<p><strong>Why the canary matters more than it sounds.</strong> A system whose job is to surface rare counterparties spends most of its life reporting nothing. Without a known-good check running alongside, "nobody to call" and "nothing working" are the same output — and you would find out which one you had at the worst possible moment.</p>
+</div>
+
+<h2>How we know it still works</h2>
+
+<p>The third of those rules deserves more than a line, because it is the only one that tests the machine rather than constraining it. The other two say what the system may never claim. This one asks, every cycle, whether the system is still capable of claiming anything at all.</p>
+
+<p>What makes it hard is that you cannot look inside an exchange to check — that is the whole point of the design. And the failures that matter here are not crashes. A padlock swapped halfway through an exchange; a list that came back reordered; two implementations that quietly disagree about one of the shared settings. Each of those produces a wrong answer — most often an empty one — with agreeing counts and two clean records on both sides. Nothing anywhere in the system is in a position to notice.</p>
+
+<p>So the only test available is to plant an answer you already know. On top of their real traffic, both operators declare one agreed canary that <em>must</em> match: a short string built from the pair's identity and the current cycle, so both sides derive the identical value independently without publishing or agreeing on anything extra. If it comes back, everything the exchange touched on the way is working. If it does not, the exchange is broken — and it says so, instead of reporting an empty sky.</p>
+
+<figure>
+<svg viewBox="0 0 760 444" role="img" aria-label="How the exchange tests itself every cycle. Both operators declare their own cells plus one agreed canary — a short string derived from the pair's identity and the current cycle, computed independently by both sides rather than drawn from any shared list. The intersection they compute must contain it. Two outcomes: the canary comes back, meaning the machinery worked and an empty result is a real one; the canary does not come back, meaning something diverged and every result from that cycle is untrustworthy. Any miss is recorded as a canary failure, and both sides alert.">
+  <defs>
+    <marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text class="f-label dim" x="24" y="40">EVERY CYCLE, ON TOP OF THE REAL TRAFFIC</text>
+  <line class="panel" x1="293" y1="36" x2="736" y2="36"/>
+
+  <rect class="stroke a-stroke" x="24" y="56" width="200" height="110" rx="2"/>
+  <text class="f-label a-fill" x="124" y="86" text-anchor="middle">Operator A declares</text>
+  <text class="f-note dim" x="124" y="112" text-anchor="middle">its own cells</text>
+  <text class="f-label sig-fill" x="124" y="140" text-anchor="middle">+ the canary</text>
+
+  <rect class="stroke b-stroke" x="536" y="56" width="200" height="110" rx="2"/>
+  <text class="f-label b-fill" x="636" y="86" text-anchor="middle">Operator B declares</text>
+  <text class="f-note dim" x="636" y="112" text-anchor="middle">its own cells</text>
+  <text class="f-label sig-fill" x="636" y="140" text-anchor="middle">+ the canary</text>
+
+  <rect class="stroke sig-stroke" x="290" y="76" width="180" height="48" rx="2" style="fill:var(--signal);fill-opacity:.07"/>
+  <text class="f-label sig-fill" x="380" y="96" text-anchor="middle">the same string,</text>
+  <text class="f-label sig-fill" x="380" y="114" text-anchor="middle">derived independently</text>
+  <line class="stroke sig-stroke dim" x1="286" y1="100" x2="230" y2="100" stroke-dasharray="4 4" marker-end="url(#ah6)"/>
+  <line class="stroke sig-stroke dim" x1="474" y1="100" x2="530" y2="100" stroke-dasharray="4 4" marker-end="url(#ah6)"/>
+
+  <line class="stroke a-stroke" x1="140" y1="170" x2="296" y2="206" marker-end="url(#ah6)"/>
+  <line class="stroke b-stroke" x1="620" y1="170" x2="464" y2="206" marker-end="url(#ah6)"/>
+  <rect class="stroke a-stroke" x="250" y="210" width="260" height="56" rx="2" style="fill:var(--a);fill-opacity:.12"/>
+  <text class="f-label a-fill" x="380" y="234" text-anchor="middle">the intersection</text>
+  <text class="f-note dim" x="380" y="252" text-anchor="middle">must contain the canary</text>
+
+  <text class="f-label dim" x="24" y="300">WHAT COMES BACK, AND WHAT IT MEANS</text>
+  <line class="panel" x1="308" y1="296" x2="736" y2="296"/>
+
+  <text class="f-note dim" x="250" y="322" text-anchor="middle">canary</text>
+  <circle class="sig-fill" cx="250" cy="340" r="7"/>
+  <text class="f-label a-fill" x="250" y="368" text-anchor="middle">it came back</text>
+  <text class="f-note dim" x="250" y="388" text-anchor="middle">the machinery works —</text>
+  <text class="f-note dim" x="250" y="404" text-anchor="middle">an empty result is a real one</text>
+
+  <text class="f-note dim" x="510" y="322" text-anchor="middle">canary</text>
+  <circle class="stroke sig-stroke dim" cx="510" cy="340" r="7"/>
+  <text class="f-label sig-fill" x="510" y="368" text-anchor="middle">it did not</text>
+  <text class="f-note dim" x="510" y="388" text-anchor="middle">the exchange is broken —</text>
+  <text class="f-note dim" x="510" y="404" text-anchor="middle">trust nothing from this cycle</text>
+
+  <line class="panel" x1="380" y1="312" x2="380" y2="410"/>
+
+  <text class="f-note dim" x="380" y="434" text-anchor="middle">A miss is recorded as a canary failure: every "no overlap" in that exchange is untrustworthy, and both sides alert.</text>
+</svg>
+<figcaption><b>Correctness here can only be proved by matching something whose answer is known in advance.</b> There is no other way in: every safeguard elsewhere in the protocol catches a <em>failure</em>, and this is the one that catches a success returning the wrong empty answer. Alerts fire on failure only — an alert every time the canary works would be muted inside a week, and everything else with it.</figcaption>
+</figure>
+
+<p>What the canary cannot see is how a position becomes a box. Two implementations that placed the same craft in different cells or slabs would each still declare the canary correctly, and it would still come back. That is settled before an operator joins instead: the published test cases include positions on cell and slab edges and at awkward points on the globe, and every implementation must place each one exactly where the reference does. Nor can the canary tell an empty sky from a fleet feed that has stopped reporting, since both produce a declaration holding nothing but the canary; only the sender can tell those apart, so the rules make it check that its feed has reported before it declares anything.</p>
+
+<p><strong>And the canary still changes every cycle, without effort.</strong> Because the cycle number is part of what gets hashed, each cycle's canary is a different value from the last, with nothing to publish, agree on, or keep synchronised — a fresh one falls out of the same formula every time.</p>
+
+<p>Two small rules keep the check honest. The canary is added in a way that makes leaving it out structurally impossible, because a test that quietly stops running passes forever. And it is stripped out of the reported results, because a canary that looked like a real aircraft in the record would be worse than having no canary at all.</p>
+
+<p>None of this is the first line of defence. Before a new operator exchanges with anyone, it must pass the published test cases and complete signed, recorded exchanges with the hosted test peer; then its implementation must agree with each sponsor's through an hour of synthetic traffic. What is less usual is what happens afterwards: each side publishes, continuously, which build it is running, which version of the test suite that build passed, and the latest canary result for every partner. A conformance claim stops being an email somebody sent once and becomes something the other party can check at any moment.</p>
+
+
+<h2>Where it stands</h2>
+
+<p>The specification for blind discovery, version 1.0 as release candidate 2, was frozen for implementation in September 2026. On 24 September 2026 the three founding operators were each listed as live in the participant index, every pair among them having completed its synthetic exchange; each pair begins with its shadow week.</p>
+
+<p>Version 1.0.0, the core and its optional state-authorization extension, is final and was published by the HAPS Alliance in December 2026 with its reference software. It is the text of release candidate 2 with editorial corrections only: the wire, the shared parameters and the test vectors are unchanged, so an implementation that passed the suite at release candidate 2 passes it at 1.0.0. A later correction that changes nothing on the wire is a patch version.</p>
+
+<div class="status">
+<dl>
+  <dt>Live</dt>
+  <dd>Blind discovery among the three founding operators, every five minutes for each pair, with alerts that reach a person; each new pair starts in shadow mode</dd>
+  <dt>Next</dt>
+  <dd>The Operator Bridge's later stages, conflict identification and conflict resolution</dd>
+  <dt>Optional</dt>
+  <dd>State-authorization credentials, the extension final in 1.0.0, switched on per pair by agreement</dd>
+  <dt>Not claimed</dt>
+  <dd>Blind discovery finds who to talk to, and nothing more: it does not identify conflicts, and it never instructs anyone to manoeuvre — those are the Operator Bridge's later stages. It is also a demonstrator rather than a certified safety system, and the institutional questions — which authority signs, under what law — are open by design; the protocol shows the socket they would plug into.</dd>
+  <dt>Revised</dt>
+  <dd>December 2026, for specification 1.0.0</dd>
+</dl>
+</div>
+
+<section class="notice" aria-label="License notice">
+<p class="draft">This explainer is an informative document of the Operator Bridge Specification, version 1.0.0, under the notice below.</p>
+<h2 id="licence">Cooperative Bridge Specification – License Notice</h2>
+<p>Copyright © 2026 High Altitude Platform Station Alliance Inc. (“HAPS Alliance”)</p>
+<p>This notice applies to the Cooperative Bridge Operator Bridge Specification, version 1.0.0 (the “Specification”).</p>
+<p><strong>1. License.</strong> Except for versions marked “Draft” (see Section 6), this Specification is licensed under the Creative Commons Attribution - No Derivatives 4.0 International License (CC BY-ND 4.0): <a href="https://creativecommons.org/licenses/by-nd/4.0/">https://creativecommons.org/licenses/by-nd/4.0/</a></p>
+<p><strong>2. Additional permissions.</strong> In addition to the rights granted under CC BY-ND 4.0, the HAPS Alliance grants anyone the following permissions. They add to, and do not restrict, the rights granted under CC BY-ND 4.0.</p>
+<ul>
+<li><strong>(a) Translations.</strong> You may translate this Specification into other languages and share the translation, provided it identifies the version translated, states that it is an unofficial translation, and states that the English version published by the HAPS Alliance is authoritative.</li>
+<li><strong>(b) Code Components.</strong> The machine-readable schemas, test vectors, example messages, and example code identified as Code Components in this Specification may be copied, modified, incorporated into software, systems and documentation that implement this Specification, and distributed as part of them. They may not be published as, or as part of, a different or derivative specification.</li>
+<li><strong>(c) Profiles (State Bridge only).</strong> A State, air navigation service provider or other public authority, or a party acting on its behalf, may publish a profile that references this Specification by version and select options, add constraints or use the extension points defined in this Specification. The profile may quote this Specification verbatim but may not include modified text of it.</li>
+<li><strong>(d) Proposed changes.</strong> You may prepare modified versions of this Specification (or portions thereof), including red-lines, and submit them to the HAPS Alliance or share them with participants in the HAPS Alliance process, for consideration in a future version. Such submissions are Contributions under Section 5.</li>
+</ul>
+<p><strong>3. Implementation.</strong> Implementing and using this Specification is royalty-free. The HAPS Alliance does not charge, and will not charge, any fee for implementing or using this Specification. This notice does not grant any patent license for any patent claims that may be infringed by implementing or using the Specification. Patent rights implicated in this Specification held by members of the HAPS Alliance are governed by the HAPS Alliance Intellectual Property Rights Policy. The HAPS Alliance does not represent or warrant that it, or its members, hold all relevant intellectual property rights to this Specification. You are responsible for obtaining all necessary licenses from any applicable third parties.</p>
+<p><strong>4. Names and conformance.</strong> This notice does not license the names “Cooperative Bridge”, “Operator Bridge” or “State Bridge”, except to refer to this Specification or to accurately describe an implementation of it. An implementation may claim conformance only if it passes the conformance test suite published by the HAPS Alliance for this version.</p>
+<p><strong>5. Contributions.</strong> Anyone may submit comments, proposed text, red-lines or modified versions (“Contributions”) to the HAPS Alliance at <a href="https://github.com/haps-alliance/operator-bridge-spec">https://github.com/haps-alliance/operator-bridge-spec</a>. By submitting a Contribution, the contributor:</p>
+<ul>
+<li><strong>(a)</strong> keeps any rights it already holds in the Contribution;</li>
+<li><strong>(b)</strong> grants the HAPS Alliance a perpetual, irrevocable, worldwide, non-exclusive, transferable, royalty-free license to use, copy, modify, combine with other material, publish, distribute and sublicense the Contribution, in whole or in part, including in future versions of this Specification released under any terms the HAPS Alliance chooses;</li>
+<li><strong>(c)</strong> confirms that it is entitled to grant this license, or identifies, when submitting, any part of the Contribution it cannot license. Material not protected by copyright, such as works of the US federal government, may be used without a license. The HAPS Alliance shall in its sole discretion decide whether and how a Contribution is used. Contributors shall disclose as part of the submission any patent(s) they know to be required to implement their Contribution.</li>
+</ul>
+<p><strong>6. Drafts.</strong> Versions marked “Draft” are not licensed under Section 1. They are provided for review, comment, prototyping and demonstration, and for these purposes recipients may use the Code Components under Section 2(b) and propose changes under Section 2(d). Recipients may share a Draft within their organization and with partners, contractors and consortium members working with them on those purposes, but may not otherwise publish or redistribute it, and may not claim conformance to it. Comments and proposed changes on a Draft are Contributions under Section 5. Nothing in this Section requires a public authority to act contrary to applicable law, including laws on public access to documents.</p>
+<p><strong>7. No warranty.</strong> This Specification, including any Draft, is provided “as is”, without warranty of any kind, and, to the extent permitted by law, the HAPS Alliance is not liable for any use of it.</p>
+</section>
+
+</div>

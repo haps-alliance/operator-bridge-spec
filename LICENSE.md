@@ -2,7 +2,7 @@
 
 Copyright © 2026 High Altitude Platform Station Alliance Inc. (“HAPS Alliance”)
 
-This notice applies to the Cooperative Bridge Operator Bridge Specification, version [X.Y.Z] (the “Specification”).
+This notice applies to the Cooperative Bridge Operator Bridge Specification, version 1.0.0 (the “Specification”).
 
 **1. License.** Except for versions marked “Draft” (see Section 6), this Specification is licensed under the Creative Commons Attribution - No Derivatives 4.0 International License (CC BY-ND 4.0): <https://creativecommons.org/licenses/by-nd/4.0/>
 
@@ -17,7 +17,7 @@ This notice applies to the Cooperative Bridge Operator Bridge Specification, ver
 
 **4. Names and conformance.** This notice does not license the names “Cooperative Bridge”, “Operator Bridge” or “State Bridge”, except to refer to this Specification or to accurately describe an implementation of it. An implementation may claim conformance only if it passes the conformance test suite published by the HAPS Alliance for this version.
 
-**5. Contributions.** Anyone may submit comments, proposed text, red-lines or modified versions (“Contributions”) to the HAPS Alliance at <https://github.com/haps-alliance/operator-bridge-spec-workspace>. By submitting a Contribution, the contributor:
+**5. Contributions.** Anyone may submit comments, proposed text, red-lines or modified versions (“Contributions”) to the HAPS Alliance at <https://github.com/haps-alliance/operator-bridge-spec>. By submitting a Contribution, the contributor:
 
 - **(a)** keeps any rights it already holds in the Contribution;
 - **(b)** grants the HAPS Alliance a perpetual, irrevocable, worldwide, non-exclusive, transferable, royalty-free license to use, copy, modify, combine with other material, publish, distribute and sublicense the Contribution, in whole or in part, including in future versions of this Specification released under any terms the HAPS Alliance chooses;
